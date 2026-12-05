@@ -483,33 +483,27 @@ export function HelpPane() {
             </Replica>
             <p>
               The visual pattern surfaced by edge points can reveal positional
-              or structural information about nodes. We use spectral seriation
-              to capture positional information, or where in the topology two
-              nodes are; and Principal Component Analysis (PCA) seriation to
-              capture structural information, or how similar the neighborhoods
-              of two nodes are.
+              or structural information about nodes, by one of two diagonal
+              orders.
             </p>
             <p>
-              For positional information: the H1, H2 and H3 diagonal orders are
-              the first three harmonics of the graph's Laplacian, smoothest
-              first. Each spectral harmonic places linked nodes close in the
-              visual pattern. The first harmonic is H1, which surfaces a visual
-              pattern that results from the node ordering following the Fiedler
-              eigenvector, the smoothest harmonic. The next harmonics are H2 and
-              H3 (no eponyms), each orthogonal to all previous harmonics.
+              PROXIMITY captures positional information, or where in the
+              topology two nodes are. It uses spectral seriation, ordering nodes
+              by the Fiedler eigenvector, the first and smoothest harmonic of
+              the graph's Laplacian, which places linked nodes close in the
+              visual pattern. The diagonal polar ends, or the extremes of the
+              visual pattern, are the graph's two mass-balanced poles.
             </p>
             <p>
-              For structural information: the PC1, PC2 and PC3 diagonal orders
-              come from the PCA of the nodes' neighborhoods. Each PC places
-              nodes with similar neighborhoods close, whether or not they are
-              linked. The first PC is PC1, which explains the most variance: the
-              diagonal polar ends, or the extremes of the visual pattern,
-              surface the strongest contrast between neighborhoods. Next are PC2
-              and PC3, which explain the next most variance, each orthogonal to
-              the PCs before them.
+              SIMILARITY captures structural information, or how similar the
+              neighborhoods of two nodes are. It uses Principal Component
+              Analysis (PCA) seriation, ordering nodes by the first principal
+              component of their neighborhoods, which places nodes with similar
+              neighborhoods close, whether or not they are linked. The diagonal
+              polar ends surface the strongest contrast between neighborhoods.
             </p>
             <p>
-              Every diagonal order starts from its denser pole, with the higher
+              Both diagonal orders start from their denser pole, with the higher
               mean degree facing the top of the pane.
             </p>
             <Replica>
@@ -623,7 +617,7 @@ export function HelpPane() {
             <HopsAnatomy />
             <p>
               The SPACING slider sets how far the polylines move horizontally,
-              following a chosen ordering by polyline shape similarity:
+              following a chosen ordering by a measure of polyline shape:
             </p>
             <Replica>
               <Choice

@@ -3,7 +3,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from
 import { useStore } from "../state/createStore";
 import { paneRowStore, setShares } from "../state/paneRow";
 import type { SlotId } from "../state/paneRow";
-import { PANES, scrollOpeningAr } from "../state/panes";
+import { DEFAULT_LINEUP, FIT_OPENING_AR, paneInfo, scrollOpeningAr } from "../state/panes";
 import type { PaneType } from "../state/panes";
 import { Pane } from "./Pane";
 import { NodeLinkPane } from "../panes/nodelink/NodeLinkPane";
@@ -92,13 +92,15 @@ export function PaneRow() {
   const saved = useStore(paneRowStore, (s) => s.shares);
   // Fit's opening proportions come from the default line-up, never from the
   // Scroll ratios.
-  const shares = saved ? slots.map((x) => saved[x.slot]) : sharesFromRatios(PANES.map((p) => p.ar));
+  const shares = saved ? slots.map((x) => saved[x.slot]) : sharesFromRatios(DEFAULT_LINEUP.map((t) => paneInfo(t).ar));
 
-  // Fit opens with Labels at its narrowest, as its Minimum tile sets it: the
-  // list reads at that width, and the room goes to the plots. Data (opening
-  // on Help) takes its Tall 3:1 tile, as in Scroll; Labels, at its minimum,
-  // gives none of that room. Once shares exist they are the user's, so this
-  // only runs the first time the row fits.
+  // Fit opens with Labels, where the line-up has it (the default one doesn't),
+  // at its narrowest, as its Minimum tile sets it: the list reads at that
+  // width, and the room goes to the plots. Data (opening on Help) takes its
+  // Tall 3:1 tile, as in Scroll; Labels, at its minimum, gives none of that
+  // room. Then each matrix narrows to its slim opening ratio (FIT_OPENING_AR),
+  // and NodeLink alone takes what they give up. Once shares exist they are the
+  // user's, so this only runs the first time the row fits.
   useLayoutEffect(() => {
     if (fit && !paneRowStore.get().shares) {
       // One pass over the drawn widths: the row hasn't redrawn between the two.
@@ -108,7 +110,18 @@ export function PaneRow() {
       const data = slots.findIndex((x) => x.type === "data");
       if (labels >= 0) w = resizeOne(w, labels, PANE_MIN_PX, PANE_MIN_PX);
       if (data >= 0) w = resizeOne(w, data, scrollOpeningAr("data") * panes[data].getBoundingClientRect().height, PANE_MIN_PX);
-      if (labels >= 0 || data >= 0) setShares(toShares(w));
+      const nodelink = slots.findIndex((x) => x.type === "nodelink");
+      let slimmed = false;
+      slots.forEach((x, i) => {
+        const ar = FIT_OPENING_AR[x.type];
+        if (ar === undefined || nodelink < 0) return;
+        const target = Math.max(PANE_MIN_PX, ar * panes[i].getBoundingClientRect().height);
+        const give = w[i] - target;
+        if (give <= 0) return;
+        w = w.map((v, j) => (j === i ? target : j === nodelink ? v + give : v));
+        slimmed = true;
+      });
+      if (labels >= 0 || data >= 0 || slimmed) setShares(toShares(w));
     }
     if (!fit) centreFocused(rowRef.current!);
   }, [fit]);

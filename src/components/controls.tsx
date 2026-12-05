@@ -12,11 +12,11 @@ import { TEXT } from "../controlText";
 // and Auto Sweep. A tray's tip (docs/tooltips_ui.txt, where a tray may have
 // none) covers the whole tray, and the controls inside have none (but a file
 // pill's report). Why: one target per question, large enough to rest on.
-export function Section(props: { label: string; tip?: string; live?: boolean; idle?: boolean; on?: boolean; children: ReactNode }) {
+export function Section(props: { label: string; tip?: string; live?: boolean; idle?: boolean; children: ReactNode }) {
   const id = useId();
   return (
     <div
-      className={`control${props.live ? " is-live" : ""}${props.idle ? " is-idle" : ""}${props.on ? " is-on" : ""}`}
+      className={`control${props.live ? " is-live" : ""}${props.idle ? " is-idle" : ""}`}
       role="group"
       aria-labelledby={id}
       data-tip={props.tip}
@@ -191,7 +191,7 @@ export function Transport(props: {
   running: boolean;
   onClick: () => void;
   disabled?: boolean;
-  sweep?: boolean; // Auto Sweep's: Run's word and Stop's fill in the sweep's red
+  sweep?: boolean; // Auto Sweep's: larger glyphs, and flat
 }) {
   return (
     <button

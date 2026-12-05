@@ -24,9 +24,9 @@ import { sweepSettingsStore } from "./sweepSettings";
 // (a gesture, a list click, a set's Clear), as do Stop, a dataset switch and
 // its slot changing type. Navigating never does.
 //
-// The showcase: the dataset the app opens on lands with the first Matrix
-// sweeping its H1, so the linked views show themselves before anyone acts.
-// Every dataset after it opens still.
+// The showcase: the dataset the app opens on lands with one of the row's
+// matrices, picked at random, sweeping its order, so the linked views show
+// themselves before anyone acts. Every dataset after it opens still.
 
 export const SWEEP_STEPS = 60;
 const PERIOD_MS = 4000;
@@ -278,8 +278,8 @@ datasetStore.subscribe((s, prev) => {
   stopSweep();
   if (opened || !s.graph) return;
   opened = true;
-  const matrix = paneRowStore.get().slots.find((x) => x.type === "matrix");
-  if (matrix) startSweep(matrix.slot);
+  const matrices = paneRowStore.get().slots.filter((x) => x.type === "matrix");
+  if (matrices.length) startSweep(matrices[Math.floor(Math.random() * matrices.length)].slot);
 });
 
 // A slot that changes type, or leaves the line-up, stops its sweep.

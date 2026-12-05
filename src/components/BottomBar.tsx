@@ -102,19 +102,18 @@ function ZoomSection({ slot }: { slot: SlotId }) {
 }
 
 // Every graph pane's last section, Auto Sweep, one gray tray. First Run, Stop
-// or Resume (a paused sweep shows Resume). Then its settings: the direction,
-// Vertical by default (down the diagonal in the matrix) or Horizontal, left
-// to right (Labels' rows run one way, so it has none), the band's area (% of
-// the axis's extent), its speed, and the Manual pill, whose buttons step it as
+// or Resume (a paused sweep shows Resume). Then its settings: the band's area
+// (% of the axis's extent), its speed, the direction, Vertical by default
+// (down the diagonal in the matrix) or Horizontal, left to right (Labels' rows
+// run one way, so it has none), and the Manual pill, whose buttons step it as
 // the arrow keys do, drawn ◀ ▶ while the band runs sideways. The direction,
 // area and speed are shared by every pane's strip. The settings live only while a
 // sweep is active; idle they fade under the veil but keep their place, so
 // nothing in the strip moves on Run or Stop. While any sweep is active, every
 // strip shows it, so it can be stopped from wherever the pointer last was. A
 // pane showing a message in place of its pattern (`blocked`) has nothing to
-// sweep, so Run is disabled there. Red marks Auto Sweep: Run's word while
-// idle, Stop's fill and the tray's ring while a sweep is active, and the band
-// under the pane.
+// sweep, so Run is disabled there. Auto Sweep takes the regular colours
+// throughout: tray, Run and Stop, and the band under the pane.
 function SweepSection({ slot, type, blocked = false }: { slot: SlotId; type: PaneType; blocked?: boolean }) {
   const state = useStore(sweepRunStore, (s) => (s.slot === null ? "idle" : s.paused ? "paused" : "running"));
   const sideways = useStore(sweepSettingsStore, (st) => st.sideways);
@@ -126,7 +125,7 @@ function SweepSection({ slot, type, blocked = false }: { slot: SlotId; type: Pan
   const bandType = useStore(paneRowStore, (s) => s.slots.find((x) => x.slot === sweeping)?.type ?? type);
   const idle = state === "idle";
   return (
-    <Section label="Auto Sweep" tip={TEXT.sweep.tip} on={!idle}>
+    <Section label="Auto Sweep" tip={TEXT.sweep.tip}>
       <Transport
         cells={RUN_CELLS}
         state={state}
@@ -136,6 +135,8 @@ function SweepSection({ slot, type, blocked = false }: { slot: SlotId; type: Pan
         onClick={() => (idle ? startSweep(slot) : state === "running" ? stopSweep() : resumeSweep())}
       />
       <div className={`veil${idle ? " is-idle" : ""}`}>
+        <Slider label="Area" range={SWEEP_AREA} value={area} onChange={setSweepArea} disabled={idle} />
+        <Slider label="Speed" range={SWEEP_SPEED} value={speed} onChange={setSweepSpeed} disabled={idle} />
         {type !== "labels" && (
           <Choice
             label="Sweep direction"
@@ -145,8 +146,6 @@ function SweepSection({ slot, type, blocked = false }: { slot: SlotId; type: Pan
             disabled={idle}
           />
         )}
-        <Slider label="Area" range={SWEEP_AREA} value={area} onChange={setSweepArea} disabled={idle} />
-        <Slider label="Speed" range={SWEEP_SPEED} value={speed} onChange={setSweepSpeed} disabled={idle} />
         <HoldStepper
           label="Manual"
           word="Manual"

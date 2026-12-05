@@ -140,7 +140,8 @@ export function fromJson(json: BuildJson): Graph {
     layoutOwn2dOrigin: meta.layouts.bespoke_2d ?? "bespoke",
     layoutOwn3d: layout("bespoke_3d"),
     harmonics: null,
-    seriations: Object.fromEntries(Object.entries(json.seriations).map(([k, v]) => [k, Uint32Array.from(v!)])),
+    // Older builds carry orders the matrix no longer offers; only its own load.
+    seriations: Object.fromEntries(SERIATIONS.filter((k) => json.seriations[k]).map((k) => [k, Uint32Array.from(json.seriations[k]!)])),
     cores: { core, onion },
     ksnakes: {
       core,

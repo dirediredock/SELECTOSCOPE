@@ -86,13 +86,13 @@ This pane surfaces visual patterns from matrix seriation, or the symmetric order
 
 Layout: The visual idiom is the classic Adjacency Matrix, where edges are points, and their respective nodes drawn as lines along rows and columns. By default the matrix is shown as a DIAMOND with the diagonal running vertically, though the traditional SQUARE view is also available.
 
-The visual pattern surfaced by edge points can reveal positional or structural information about nodes. We use spectral seriation to capture positional information, or where in the topology two nodes are; and Principal Component Analysis (PCA) seriation to capture structural information, or how similar the neighborhoods of two nodes are.
+The visual pattern surfaced by edge points can reveal positional or structural information about nodes, by one of two diagonal orders.
 
-For positional information: the H1, H2 and H3 diagonal orders are the first three harmonics of the graph's Laplacian, smoothest first. Each spectral harmonic places linked nodes close in the visual pattern. The first harmonic is H1, which surfaces a visual pattern that results from the node ordering following the Fiedler eigenvector, the smoothest harmonic. The next harmonics are H2 and H3 (no eponyms), each orthogonal to all previous harmonics.
+PROXIMITY captures positional information, or where in the topology two nodes are. It uses spectral seriation, ordering nodes by the Fiedler eigenvector, the first and smoothest harmonic of the graph's Laplacian, which places linked nodes close in the visual pattern. The diagonal polar ends, or the extremes of the visual pattern, are the graph's two mass-balanced poles.
 
-For structural information: the PC1, PC2 and PC3 diagonal orders come from the PCA of the nodes' neighborhoods. Each PC places nodes with similar neighborhoods close, whether or not they are linked. The first PC is PC1, which explains the most variance: the diagonal polar ends, or the extremes of the visual pattern, surface the strongest contrast between neighborhoods. Next are PC2 and PC3, which explain the next most variance, each orthogonal to the PCs before them.
+SIMILARITY captures structural information, or how similar the neighborhoods of two nodes are. It uses Principal Component Analysis (PCA) seriation, ordering nodes by the first principal component of their neighborhoods, which places nodes with similar neighborhoods close, whether or not they are linked. The diagonal polar ends surface the strongest contrast between neighborhoods.
 
-Every diagonal order starts from its denser pole, with the higher mean degree facing the top of the pane.
+Both diagonal orders start from their denser pole, with the higher mean degree facing the top of the pane.
 
 SHELLS PANE
 
@@ -116,7 +116,7 @@ This pane shows how eccentricity varies within the graph. Eccentricity is the di
 
 Layout: Shown is a new visual idiom we call HopCensus, where each node is visually encoded by a polyline. A polyline is drawn from a vector of integers in a shared coordinate system: stubs (edge ends) met for the first time at each hop from the node, starting from its degree at hop 0, until the whole graph is traversed. The shape of the polyline comes from the varying stub counts, while the traversal extent in hops maps to the length of polyline, or the node's eccentricity (reported as text on the right side of the pane). Locally, polylines are drawn within a unit square, all share the same vertical scale; the tallest and longest set the relative extremes within the unit square. In the overall vertical span of the pane, the most central nodes are at the top (shortest polyline lengths, the radius nodes), while the nodes on the graph's perimeter are at the bottom (longest polyline lengths, the diameter endpoint nodes).
 
-The SPACING slider sets how far the polylines move horizontally, following a chosen ordering by polyline shape similarity:
+The SPACING slider sets how far the polylines move horizontally, following a chosen ordering by a measure of polyline shape:
 
 DEGREE is a measure of degree centrality in percent, or the number of neighbor nodes a given node has, divided by the number of other nodes (node count minus one). The first value of a polyline is the node's degree, the stubs met at hop 0. Polylines that start high (large degree) move to the left, while polylines that start low (small degree) move to the right.
 

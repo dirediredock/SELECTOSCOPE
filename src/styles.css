@@ -62,9 +62,6 @@
      failed stage, a failed download. The one UI state allowed to use it. */
   --refused: var(--hover);
 
-  /* Auto Sweep's own red, nearer pure red than hover's crimson: Run's word,
-     Stop's fill, the active tray's ring and the band under the pane. */
-  --sweep: #ee0000;
 
   /* Unselected marks: neutral ink, identical whether or not a selection exists. */
   --mark-node: #2f3540;
@@ -179,7 +176,6 @@
   --hover: #ed0046;
 
   --refused: var(--hover);
-  --sweep: #ff1f1f;
 
   --mark-node: #c4ccd9;
   --mark-edge: rgba(255, 255, 255, 0.22);
@@ -603,11 +599,6 @@ textarea {
   box-shadow: inset 0 0 0 1px var(--edge-hair);
 }
 
-/* An on tray: Auto Sweep while a sweep is active, ringed in its red. */
-.control.is-on {
-  box-shadow: 0 0 0 0.125rem var(--sweep); /* 1.5px */
-}
-
 /* An idle tray: its label, fill, ring and controls fade together, so the
    whole section reads as resting. */
 .control.is-idle {
@@ -775,7 +766,8 @@ textarea {
 
 /* Help toggle: Help's ?, an on-off with no word. A section's
    nesting drawn as circles: a round tray the tray's height, a round raised
-   track, and on, a pressed-in slate thumb filling it, as a Choice's does. */
+   track, and on, a pressed-in slate thumb filling it, as a Choice's does.
+   The thumb fades in and out. */
 .help-toggle {
   display: flex;
   padding: var(--tray-pad);
@@ -805,15 +797,11 @@ textarea {
   border-radius: 50%;
   box-shadow: var(--pick-shadow);
   opacity: 0;
-  transform: scale(0.6);
-  transition:
-    opacity 280ms var(--ease-thumb),
-    transform 280ms var(--ease-thumb);
+  transition: opacity 280ms var(--ease-thumb);
 }
 
 .help-track[aria-pressed="true"] .help-thumb {
   opacity: 1;
-  transform: none;
 }
 
 .help-glyph {
@@ -927,28 +915,57 @@ textarea {
   display: inline-grid;
 }
 
-/* Auto Sweep's transport: larger glyphs, Run's word and glyph in the sweep's
-   red, and Stop filled with it (a build's Stop keeps the slate fill). Flat:
-   Run and Resume keep their outline without the drop shadow, and Stop has no
-   pressed-in shadow. */
+/* Auto Sweep's transport: larger glyphs, styled as Help's ?. Idle or paused,
+   a raised track; running, a pressed-in slate thumb fills it with a 2px gap
+   all round (the ? keeps 3px). The thumb fades in and out. */
 .transport.is-sweep {
   --glyph-scale: 1.35;
+  position: relative;
+}
+
+.transport.is-sweep:not(:disabled),
+.transport.is-sweep:hover:not(:disabled),
+.transport.is-sweep.is-running,
+.transport.is-sweep.is-running:hover:not(:disabled),
+.transport.is-sweep.is-running:active:not(:disabled) {
+  background: var(--track-raised);
+  border-color: transparent;
+  box-shadow: var(--track-raised-ring);
 }
 
 .transport.is-sweep:not(:disabled) {
-  box-shadow: var(--run-edge);
+  color: var(--text);
 }
 
-.transport.is-sweep[data-state="idle"]:not(:disabled) {
-  color: var(--sweep);
+.transport.is-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0.1667rem; /* 2px */
+  background: var(--pick);
+  border-radius: inherit;
+  box-shadow: var(--pick-shadow);
+  opacity: 0;
+  transition: opacity 280ms var(--ease-thumb);
+}
+
+.transport.is-sweep.is-running::before {
+  opacity: 1;
 }
 
 .transport.is-sweep.is-running,
 .transport.is-sweep.is-running:hover:not(:disabled),
 .transport.is-sweep.is-running:active:not(:disabled) {
-  background: var(--sweep);
-  box-shadow: none;
-  color: #fff;
+  color: var(--pick-text);
+}
+
+.transport.is-sweep > span {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transport.is-sweep::before {
+    transition: none;
+  }
 }
 
 .transport > span {
@@ -1578,8 +1595,8 @@ textarea {
   outline-offset: calc(-1 * var(--focus-offset));
 }
 
-/* The sweep strip: on the sweeping pane alone, the band in the sweep's red
-   on a faint rail in the title's colour. It steps with the band, so only its fade moves. */
+/* The sweep strip: on the sweeping pane alone, the band in the title's
+   colour on a faint rail of the same. It steps with the band, so only its fade moves. */
 .pane-sweep-strip {
   position: relative;
   flex: 1;
@@ -1608,7 +1625,7 @@ textarea {
   position: absolute;
   top: 0;
   bottom: 0;
-  background: var(--sweep);
+  background: currentColor;
   border-radius: inherit;
   box-shadow: 0 0 0 var(--edge-w) #fff; /* a white hairline round the band */
 }

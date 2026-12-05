@@ -1,11 +1,11 @@
-// The matrix's node orders, each sorting the nodes by one vector, and the
+// The matrix's two node orders, each sorting the nodes by one vector, and the
 // harmonics FD starts from.
 //
-//   harm1..3  the combinatorial Laplacian's (L = D - A) eigenvectors after
-//             the constant one, smoothest first (harm1 is the Fiedler vector)
-//   pc1..3    each node's score on the first principal components of the
-//             column-centred adjacency rows X, strongest first: the top
-//             eigenvectors of X Xᵀ
+//   harm1  Proximity: the combinatorial Laplacian's (L = D - A) first
+//          eigenvector after the constant one, the Fiedler vector. FD takes
+//          the first WAVES harmonics as its seeds; only the first orders.
+//   pc1    Similarity: each node's score on the first principal component
+//          of the column-centred adjacency rows X, the top eigenvector of X Xᵀ
 //
 // Each vector is oriented so the denser end comes first: the quarter of nodes
 // with the lowest values has the higher mean degree. Where the two ends
@@ -39,7 +39,7 @@ const FILL_BUDGET = 40;
 // Plain Lanczos restarts from its best vector every RESTART steps, which
 // caps the cost of keeping its basis orthogonal.
 const RESTART = 80;
-export const SERIATIONS = ["harm1", "harm2", "harm3", "pc1", "pc2", "pc3"] as const;
+export const SERIATIONS = ["harm1", "pc1"] as const;
 export type Seriation = (typeof SERIATIONS)[number];
 
 export function pinSign(v: Float64Array): Float64Array {
@@ -188,8 +188,9 @@ export function harmonicVectors(g: Graph, k = WAVES): Float64Array[] {
   return vectors.map(orientBy(g));
 }
 
-// The first k principal component scores, as harmonicVectors.
-export function componentVectors(g: Graph, k = WAVES): Float64Array[] {
+// The first k principal component scores, as harmonicVectors. The matrix
+// orders by the first alone.
+export function componentVectors(g: Graph, k = 1): Float64Array[] {
   const { n, offsets, neighbours } = g;
   const want = Math.min(k, n);
   const mu = new Float64Array(n);
@@ -224,9 +225,10 @@ export function componentVectors(g: Graph, k = WAVES): Float64Array[] {
   return vectors.map(orientBy(g));
 }
 
+// The orders from the first harmonic and the first component, where given.
 export function seriate(harm: Float64Array[], comp: Float64Array[]): Partial<Record<Seriation, Uint32Array>> {
   const out: Partial<Record<Seriation, Uint32Array>> = {};
-  harm.forEach((v, i) => (out[`harm${i + 1}` as Seriation] = byValue(rounded(v))));
-  comp.forEach((v, i) => (out[`pc${i + 1}` as Seriation] = byValue(rounded(v))));
+  if (harm[0]) out.harm1 = byValue(rounded(harm[0]));
+  if (comp[0]) out.pc1 = byValue(rounded(comp[0]));
   return out;
 }

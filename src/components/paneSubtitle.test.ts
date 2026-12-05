@@ -18,8 +18,8 @@ describe("pane subtitles", () => {
   });
 
   it("names the matrix order, then its form", () => {
-    expect(matrixSubtitle({ seriation: "harm1", form: "diamond" })).toBe("H1");
-    expect(matrixSubtitle({ seriation: "pc2", form: "square" })).toBe("PC2, square");
+    expect(matrixSubtitle({ seriation: "harm1", form: "diamond" })).toBe("Proximity");
+    expect(matrixSubtitle({ seriation: "pc1", form: "square" })).toBe("Similarity, square");
   });
 
   it("names the Shells order, and grouped singletons", () => {
@@ -28,8 +28,8 @@ describe("pane subtitles", () => {
   });
 
   it("names Hops' shape order", () => {
-    expect(hopsSubtitle({ measure: "reach" })).toBe("Reach similarity");
-    expect(hopsSubtitle({ measure: "skew" })).toBe("Skew similarity");
+    expect(hopsSubtitle({ measure: "reach" })).toBe("Reach");
+    expect(hopsSubtitle({ measure: "skew" })).toBe("Skew");
   });
 
   it("gives Data none", () => {

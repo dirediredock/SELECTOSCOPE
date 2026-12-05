@@ -35,17 +35,14 @@ export const LAYOUTS = [
   { id: "own3d", label: "Bespoke 3D" },
 ] as const;
 
-// The node orders the matrix offers (src/pipeline/seriations.ts). Six from
-// two eigendecompositions: the harmonics first, the Laplacian's waves,
-// smoothest first (linked nodes sit close), then the principal components of
-// the adjacency rows, strongest first (nodes that stand alike sit close).
+// The node orders the matrix offers (src/pipeline/seriations.ts), one axis
+// each, as Shells' is density and Hops' eccentricity. Proximity follows the
+// Laplacian's first harmonic, the Fiedler vector (H1): linked nodes sit
+// close. Similarity follows the first principal component of the adjacency
+// rows (PC1): nodes that stand alike sit close, linked or not.
 export const SERIATIONS = [
-  { id: "harm1", label: "H1" },
-  { id: "harm2", label: "H2" },
-  { id: "harm3", label: "H3" },
-  { id: "pc1", label: "PC1" },
-  { id: "pc2", label: "PC2" },
-  { id: "pc3", label: "PC3" },
+  { id: "harm1", label: "Proximity" },
+  { id: "pc1", label: "Similarity" },
 ] as const;
 
 // How the node x node matrix is drawn (panes/matrix/geometry.ts).

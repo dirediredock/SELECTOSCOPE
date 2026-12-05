@@ -73,7 +73,7 @@ LAYOUT, TOO LARGE: Because of runtime computing cost, INTERACTIVE mode is unavai
 
 MATRIX PANE
 
-DIAGONAL ORDER BY: Sets the matrix seriation, or the symmetric ordering of nodes along the side of the matrix.
+DIAGONAL ORDER BY: Sets the matrix seriation, or the symmetric ordering of nodes along the side of the matrix, by PROXIMITY (linked nodes close) or SIMILARITY (similar neighborhoods close).
 
 LAYOUT: Shows the matrix as a DIAMOND, with the diagonal running vertically, or as the traditional SQUARE.
 
@@ -87,4 +87,4 @@ VERTICAL: Adjusts the aspect ratio of the visual pattern with SPACING.
 
 HOPS PANE
 
-HORIZONTAL ORDER BY SHAPE: Orders the polylines by shape similarity, and SPACING sets how far they move horizontally.
+HORIZONTAL ORDER BY SHAPE: Orders the polylines by a measure of their shape, and SPACING sets how far they move horizontally.
