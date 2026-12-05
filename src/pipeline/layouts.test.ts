@@ -75,4 +75,19 @@ describe("layouts", () => {
     expect(radius(a, 3)).toBeCloseTo(1, 12);
     expect(isFlat(a)).toBe(false);
   });
+
+  it("perturbs 3D twin seeds out of the z=0 plane even when fewer than 3 harmonics exist", () => {
+    // Empty harmonics force all nodes into one twin group at the origin.
+    const { graph } = ingest({ edgelist: "source,target\na,b\nb,c\nc,d\nd,a\na,c\nb,d\n" });
+    const a = forceDirected3d(graph, []);
+    expect(isFlat(a)).toBe(false);
+    expect(radius(a, 3)).toBeCloseTo(1, 12);
+  });
+
+  it("preserves small-scale 3D bespoke layouts instead of rejecting them as flat", () => {
+    const tiny = Float64Array.from([0, 0, 0, 1e-12, 0, 0, 0, 1e-12, 0, 0, 0, 1e-12]);
+    const own = ownLayouts(undefined, tiny);
+    expect(own.bespoke3d).toBeDefined();
+    expect(radius(own.bespoke3d!, 3)).toBeCloseTo(1, 12);
+  });
 });

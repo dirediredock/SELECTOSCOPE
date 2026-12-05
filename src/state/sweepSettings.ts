@@ -8,7 +8,7 @@ export const SWEEP_AREA = { min: 1, max: 50, opening: 20 } as const;
 // How fast the band travels, as a percent of one pass in PERIOD_MS (sweepRun.ts).
 export const SWEEP_SPEED = { min: 25, max: 400, opening: 125 } as const;
 
-// Sideways (the off side of Vertical), area,
+// Sideways (Horizontal in the strip's direction choice), area,
 // speed and wrap are one value each, shown in every pane's strip (wrap in the
 // footer strip's band), so any pane sweeps as the last one did. They last the
 // session. What the band lights is the top strip's Select mode.

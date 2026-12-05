@@ -38,6 +38,7 @@ import {
   ORDERINGS,
   SELECT_MODES,
   SERIATIONS,
+  SWEEP_DIRECTIONS,
   TOOLS,
   UPLOADS,
 } from "../../controlOptions";
@@ -208,14 +209,15 @@ export function HelpPane() {
             </li>
             <li>
               Run AUTO SWEEP at the bottom control strip to scan an animated
-              selection band area across the vertical span of the pane, then
-              watch the selection across every other pane.
+              selection band across the pane, then watch the selection across
+              every other pane.
               <Replica>
                 <Transport
                   cells={RUN_CELLS}
                   state="idle"
                   running={false}
                   onClick={none}
+                  sweep
                 />
               </Replica>
             </li>
@@ -268,7 +270,8 @@ export function HelpPane() {
           <p>
             Choose in SELECTION SET whether a drawn area takes NODES, EDGES or
             BOTH. In a pane with only node items, EDGES mode takes the edges
-            between the nodes inside the drawn area.
+            between the nodes inside the drawn area. Slide CONTRAST in
+            SELECTION SET to fade everything but the selection set.
           </p>
           <Replica>
             <Choice
@@ -276,6 +279,14 @@ export function HelpPane() {
               options={SELECT_MODES}
               value="both"
               onPick={none}
+            />
+          </Replica>
+          <Replica>
+            <Slider
+              label="Contrast"
+              range={CONTRAST}
+              value={40}
+              onChange={none}
             />
           </Replica>
           <p>
@@ -332,18 +343,9 @@ export function HelpPane() {
             shapes at full height and scroll sideways instead.
           </p>
           <p>
-            Slide CONTRAST in the top control strip to fade everything but the
-            selection set, and turn on DARK to make selections stand out more,
-            in some cases.
+            Turn on DARK in THEME to make selections stand out more, in some
+            cases.
           </p>
-          <Replica>
-            <Slider
-              label="Contrast"
-              range={CONTRAST}
-              value={40}
-              onChange={none}
-            />
-          </Replica>
           <Replica>
             <Switch label="Dark" on={false} onToggle={none} />
           </Replica>
@@ -419,6 +421,10 @@ export function HelpPane() {
               pane is narrow, the node number hides first, so the value and the
               label keep the room.
             </p>
+            <p>Toggle REVERSE to flip the vertical order of the rows.</p>
+            <Replica>
+              <Switch label="Reverse" on={false} onToggle={none} />
+            </Replica>
           </PaneBlock>
           <PaneBlock title="NodeLink">
             <p>
@@ -461,8 +467,8 @@ export function HelpPane() {
               symmetric ordering of nodes along the side of the matrix. For
               selection, a drawn area takes the edge points inside it: in EDGES
               mode the edge points directly, in BOTH mode their node endpoints
-              as well. In NODES mode a drawn area only selects matrix
-              gridlines.
+              as well. In NODES mode a drawn area only selects the nodes whose
+              column gridlines it crosses.
             </p>
             <p>
               Layout: The visual idiom is the classic Adjacency Matrix, where
@@ -482,33 +488,27 @@ export function HelpPane() {
             </Replica>
             <p>
               The visual pattern surfaced by edge points can reveal positional
-              or structural information about nodes. We use spectral seriation
-              to capture positional information, or where in the topology two
-              nodes are; and Principal Component Analysis (PCA) seriation to
-              capture structural information, or how similar the neighborhoods
-              of two nodes are.
+              or structural information about nodes, by one of two diagonal
+              orders.
             </p>
             <p>
-              For positional information: the H1, H2 and H3 diagonal orders are
-              the first three harmonics of the graph's Laplacian, smoothest
-              first. Each spectral harmonic places linked nodes close in the
-              visual pattern. The first harmonic is H1, which surfaces a visual
-              pattern that results from the node ordering following the Fiedler
-              eigenvector, the smoothest harmonic. The next harmonics are H2 and
-              H3 (no eponyms), each orthogonal to all previous harmonics.
+              PROXIMITY captures positional information, or where in the
+              topology two nodes are. It uses spectral seriation, ordering nodes
+              by the Fiedler eigenvector, the first and smoothest harmonic of
+              the graph's Laplacian, which places linked nodes close in the
+              visual pattern. The diagonal polar ends, or the extremes of the
+              visual pattern, are the graph's two mass-balanced poles.
             </p>
             <p>
-              For structural information: the PC1, PC2 and PC3 diagonal orders
-              come from the PCA of the nodes' neighborhoods. Each PC places
-              nodes with similar neighborhoods close, whether or not they are
-              linked. The first PC is PC1, which explains the most variance: the
-              diagonal polar ends, or the extremes of the visual pattern,
-              surface the strongest contrast between neighborhoods. Next are PC2
-              and PC3, which explain the next most variance, each orthogonal to
-              the PCs before them.
+              SIMILARITY captures structural information, or how similar the
+              neighborhoods of two nodes are. It uses Principal Component
+              Analysis (PCA) seriation, ordering nodes by the first principal
+              component of their neighborhoods, which places nodes with similar
+              neighborhoods close, whether or not they are linked. The diagonal
+              polar ends surface the strongest contrast between neighborhoods.
             </p>
             <p>
-              Every diagonal order starts from its denser pole, with the higher
+              Both diagonal orders start from their denser pole, with the higher
               mean degree facing the top of the pane.
             </p>
             <Replica>
@@ -622,7 +622,7 @@ export function HelpPane() {
             <HopsAnatomy />
             <p>
               The SPACING slider sets how far the polylines move horizontally,
-              following a chosen ordering by polyline shape similarity:
+              following a chosen ordering by a measure of polyline shape:
             </p>
             <Replica>
               <Choice
@@ -667,12 +667,12 @@ export function HelpPane() {
             <ShapeOrder measure="spread" />
             <p>
               SKEW is a measure of how much of the polyline shape exists before
-              or after the mean hop. Polylines whose bulk shape occurs in early
+              or after the median hop. Polylines whose bulk shape occurs in early
               hops and trail off in a long tail move to the left, while a
               polyline shape that starts shallow and climbs later moves to the
               right. In percent, how much further the polyline's last tenth of
-              stubs lies past its mean hop, versus its first tenth lies before
-              the mean hop, as a share of length in hops.
+              stubs lies past its median hop, versus its first tenth lies before
+              the median hop, as a share of length in hops.
             </p>
             <ShapeOrder measure="skew" />
           </PaneBlock>
@@ -682,7 +682,7 @@ export function HelpPane() {
           <p>
             Click RUN in the bottom control strip to automatically sweep a
             selection area across the extent of the focused pane. By default the
-            scan runs from the top of the pane to the bottom. Turn off VERTICAL
+            scan runs from the top of the pane to the bottom. Pick HORIZONTAL
             to sweep left to right. The AREA setting sets how much of the pane
             the band covers, while SPEED sets how fast the band travels. The
             band highlights what a drawn area would take with the current
@@ -697,17 +697,24 @@ export function HelpPane() {
               state="idle"
               running={false}
               onClick={none}
+              sweep
             />
             <Transport
               cells={RUN_CELLS}
               state="running"
               running
               onClick={none}
+              sweep
             />
           </Replica>
           <SweepBand />
           <Replica>
-            <Switch label="Vertical" on onToggle={none} />
+            <Choice
+              label="Sweep direction"
+              options={SWEEP_DIRECTIONS}
+              value="vertical"
+              onPick={none}
+            />
           </Replica>
           <Replica>
             <Slider
@@ -738,6 +745,7 @@ export function HelpPane() {
               state="paused"
               running={false}
               onClick={none}
+              sweep
             />
             <HoldStepper
               label="Manual"

@@ -13,7 +13,7 @@ import type { PaneType } from "../state/panes";
 import { paneRowStore } from "../state/paneRow";
 import type { SlotId } from "../state/paneRow";
 import { matrixIn, matrixPaneStore, setForm, setSeriation } from "../state/matrixPane";
-import { CENSUS_MEASURES, FORMS, LABEL_SORTS, LAYOUTS, ORDERINGS, SERIATIONS, UPLOADS } from "../controlOptions";
+import { CENSUS_MEASURES, FORMS, LABEL_SORTS, LAYOUTS, ORDERINGS, SERIATIONS, SWEEP_DIRECTIONS, UPLOADS } from "../controlOptions";
 import {
   setSweepArea,
   setSweepSideways,
@@ -101,18 +101,19 @@ function ZoomSection({ slot }: { slot: SlotId }) {
   );
 }
 
-// Every graph pane's last two sections. Auto Sweep, on its own white tray:
-// Run, Stop or Resume (a paused sweep ends with Resume, then Stop). Sweep
-// controls, on a gray tray: Vertical, on by default (down the diagonal in
-// the matrix), off the band runs left to right (Labels' rows run one way, so it has none),
-// the band's area (% of the axis's extent), its speed, and the Manual pill,
-// whose buttons step it as the arrow keys do, drawn ◀ ▶ while the band runs
-// sideways. The switch, area and speed are shared by every pane's strip. The controls live only while a sweep is
-// active; idle their tray fades whole but keeps its place, so nothing in the
-// strip moves on Run or Stop. While any sweep is active, every strip shows it,
-// so it can be stopped from wherever the pointer last was. A pane showing a
-// message in place of its pattern (`blocked`) has nothing to sweep, so Run
-// is disabled there.
+// Every graph pane's last section, Auto Sweep, one gray tray. First Run, Stop
+// or Resume (a paused sweep shows Resume). Then its settings: the band's area
+// (% of the axis's extent), its speed, the direction, Vertical by default
+// (down the diagonal in the matrix) or Horizontal, left to right (Labels' rows
+// run one way, so it has none), and the Manual pill, whose buttons step it as
+// the arrow keys do, drawn ◀ ▶ while the band runs sideways. The direction,
+// area and speed are shared by every pane's strip. The settings live only while a
+// sweep is active; idle they fade under the veil but keep their place, so
+// nothing in the strip moves on Run or Stop. While any sweep is active, every
+// strip shows it, so it can be stopped from wherever the pointer last was. A
+// pane showing a message in place of its pattern (`blocked`) has nothing to
+// sweep, so Run is disabled there. Auto Sweep takes the regular colours
+// throughout: tray, Run and Stop, and the band under the pane.
 function SweepSection({ slot, type, blocked = false }: { slot: SlotId; type: PaneType; blocked?: boolean }) {
   const state = useStore(sweepRunStore, (s) => (s.slot === null ? "idle" : s.paused ? "paused" : "running"));
   const sideways = useStore(sweepSettingsStore, (st) => st.sideways);
@@ -124,46 +125,40 @@ function SweepSection({ slot, type, blocked = false }: { slot: SlotId; type: Pan
   const bandType = useStore(paneRowStore, (s) => s.slots.find((x) => x.slot === sweeping)?.type ?? type);
   const idle = state === "idle";
   return (
-    <>
-      <Section label="Auto Sweep" tip={idle ? TEXT.sweep.runTip : state === "running" ? TEXT.sweep.stopTip : TEXT.sweep.resumeTip} live>
-        <Transport
-          cells={RUN_CELLS}
-          state={state}
-          running={state === "running"}
-          disabled={idle && blocked}
-          onClick={() => (idle ? startSweep(slot) : state === "running" ? stopSweep() : resumeSweep())}
-        />
-      </Section>
-      <Section
-        label="Sweep controls"
-        tip={trayTip(type === "labels" ? TEXT.sweep.controlsLabelsTip : TEXT.sweep.controlsTip, idle && TEXT.sweep.idleTip)}
-        idle={idle}
-      >
-        <div className="veil">
-          {type !== "labels" && (
-            <Switch
-              label="Vertical"
-              on={!sideways}
-              onToggle={() => setSweepSideways(!sideways)}
-              disabled={idle}
-            />
-          )}
-          <Slider label="Area" range={SWEEP_AREA} value={area} onChange={setSweepArea} disabled={idle} />
-          <Slider label="Speed" range={SWEEP_SPEED} value={speed} onChange={setSweepSpeed} disabled={idle} />
-          <HoldStepper
-            label="Manual"
-            word="Manual"
-            forwardLabel={TEXT.sweep.stepForward}
-            backLabel={TEXT.sweep.stepBack}
-            onPress={pressStep}
-            onRelease={releaseStep}
-            held={held}
+    <Section label="Auto Sweep" tip={TEXT.sweep.tip}>
+      <Transport
+        cells={RUN_CELLS}
+        state={state}
+        running={state === "running"}
+        disabled={idle && blocked}
+        sweep
+        onClick={() => (idle ? startSweep(slot) : state === "running" ? stopSweep() : resumeSweep())}
+      />
+      <div className={`veil${idle ? " is-idle" : ""}`}>
+        <Slider label="Area" range={SWEEP_AREA} value={area} onChange={setSweepArea} disabled={idle} />
+        <Slider label="Speed" range={SWEEP_SPEED} value={speed} onChange={setSweepSpeed} disabled={idle} />
+        {type !== "labels" && (
+          <Choice
+            label="Sweep direction"
+            options={SWEEP_DIRECTIONS}
+            value={sideways ? "horizontal" : "vertical"}
+            onPick={(v) => setSweepSideways(v === "horizontal")}
             disabled={idle}
-            sideways={sideways && bandType !== "labels"}
           />
-        </div>
-      </Section>
-    </>
+        )}
+        <HoldStepper
+          label="Manual"
+          word="Manual"
+          forwardLabel={TEXT.sweep.stepForward}
+          backLabel={TEXT.sweep.stepBack}
+          onPress={pressStep}
+          onRelease={releaseStep}
+          held={held}
+          disabled={idle}
+          sideways={sideways && bandType !== "labels"}
+        />
+      </div>
+    </Section>
   );
 }
 

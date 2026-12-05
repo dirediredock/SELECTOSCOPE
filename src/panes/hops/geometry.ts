@@ -28,6 +28,7 @@ export interface CensusStructure {
   top: number; // the graph's largest entry
   maxEcc: number;
   values: Record<CensusMeasure, Float64Array>; // measure -> node -> its value
+  present?: Uint8Array; // 1 for landed nodes during streaming, undefined once complete
 }
 
 // `present` marks the nodes whose census has landed while the build runs;
@@ -46,6 +47,7 @@ export function censusStructure(hc: HopCensus, present?: Uint8Array): CensusStru
     top,
     maxEcc: eccs[eccs.length - 1] ?? 0,
     values: censusValues(hc, present),
+    present,
   };
 }
 
@@ -54,13 +56,14 @@ export function censusStructure(hc: HopCensus, present?: Uint8Array): CensusStru
 // counts): degree, its first entry over the other nodes (n − 1), its degree
 // centrality, so it reads as the line's first height; reach, its mean
 // hop as a share of its eccentricity; spread, its standard deviation in
-// hops, as a share of its eccentricity; and skew, which side of the mean hop
-// the shape's width lies on: how much further its last tenth lies past the mean
+// hops, as a share of its eccentricity; and skew, which side of the median hop
+// the shape's width lies on: how much further its last tenth lies past the median
 // hop than its first tenth lies before it (arrival), as a share of its
-// eccentricity, positive for a long tail and negative for a long run-up. A
-// skewness read from tenths, not the third moment, which within a bin mostly
-// repeats reach; tenths, not quartiles, which jitter a third more for one
-// dropped edge. Why
+// eccentricity, positive for a long tail and negative for a long run-up.
+// Centering on the median (rather than the mean) prevents sign inversion when
+// >= 90% of stubs sit in a single hop bin. A skewness read from tenths, not the
+// third moment, which within a bin mostly repeats reach; tenths, not quartiles,
+// which jitter a third more for one dropped edge. Why
 // shares of the eccentricity: one order places every bin's lines together,
 // and in hops a short bin's lines would all sit at one end.
 export function censusValues({ ecc, offset, stubs }: HopCensus, present?: Uint8Array): Record<CensusMeasure, Float64Array> {
@@ -90,7 +93,7 @@ export function censusValues({ ecc, offset, stubs }: HopCensus, present?: Uint8A
     reach[v] = mean / span;
     spread[v] = Math.sqrt(m2 / total) / span;
     const line = stubs.subarray(first, end);
-    skew[v] = (arrival(line, 0.1) + arrival(line, 0.9) - 2 * mean) / span;
+    skew[v] = (arrival(line, 0.1) + arrival(line, 0.9) - 2 * arrival(line, 0.5)) / span;
   }
   return { degree, reach, spread, skew };
 }
@@ -127,44 +130,52 @@ export interface CensusOrder {
 // turned round, which by rank moves 0.353), so these ends serve both.
 export const LEFT: Record<CensusMeasure, 1 | -1> = { degree: 1, reach: -1, spread: 1, skew: 1 };
 
-export function censusOrder({ values }: CensusStructure, measure: CensusMeasure, byRank: boolean): CensusOrder {
+export function censusOrder({ values, present }: CensusStructure, measure: CensusMeasure, byRank: boolean): CensusOrder {
   // Rounded to 12 decimals, so float noise never splits a class or spreads
   // one; signed, so the left end's values come first.
   const key = values[measure].map((x) => -LEFT[measure] * Math.round(x * 1e12));
-  const ranks = classRanks(key);
-  const place = scaled(byRank ? Float64Array.from(ranks) : key);
+  const { rank: ranks, classes } = classRanks(key, present);
+  const place = scaled(byRank ? Float64Array.from(ranks) : key, present);
   // Down the sweep the bins sit end to end, and a wrapping band runs from the
   // end back to the start, so the circle keeps one class's step after the last
   // column, or that would light with the first: by rank class c sits at
   // c / C, so each takes an equal share of the pass; by value the gaps keep
   // their proportions.
-  let classes = 0;
-  for (const r of ranks) classes = Math.max(classes, r + 1);
-  const turn = (classes - 1) / Math.max(1, classes);
+  const turn = (Math.max(1, classes) - 1) / Math.max(1, classes);
   return { place, sweep: place.map((p) => p * turn) };
 }
 
 // Each line's class, smallest key first: lines with one key share one, so twins
-// always do, and no class depends on node_id.
-function classRanks(key: Float64Array): Uint32Array {
-  const order = Array.from(key.keys()).sort((a, b) => key[a]! - key[b]!);
+// always do, and no class depends on node_id. Unlanded nodes (present[v] === 0)
+// are excluded so placeholder zeros never shift classes during streaming.
+function classRanks(key: Float64Array, present?: Uint8Array): { rank: Uint32Array; classes: number } {
+  const order: number[] = [];
+  for (let v = 0; v < key.length; v++) if (!present || present[v] === 1) order.push(v);
+  order.sort((a, b) => key[a]! - key[b]!);
   const rank = new Uint32Array(key.length);
+  let classes = order.length ? 1 : 0;
   for (let i = 1; i < order.length; i++) {
     const v = order[i]!, u = order[i - 1]!;
-    rank[v] = rank[u]! + (key[v] === key[u] ? 0 : 1);
+    if (key[v] !== key[u]) classes++;
+    rank[v] = classes - 1;
   }
-  return rank;
+  return { rank, classes };
 }
 
 // Each key scaled so the smallest sits at 0 and the largest at 1. Keys with
 // no spread have no ends, so they sit in the middle.
-function scaled(key: Float64Array): Float32Array {
+function scaled(key: Float64Array, present?: Uint8Array): Float32Array {
   let lo = Infinity, hi = -Infinity;
-  for (const k of key) {
+  for (let v = 0; v < key.length; v++) {
+    if (present && present[v] !== 1) continue;
+    const k = key[v]!;
     lo = Math.min(lo, k);
     hi = Math.max(hi, k);
   }
-  return Float32Array.from(key, (k) => (hi > lo ? (k - lo) / (hi - lo) : 0.5));
+  return Float32Array.from(key, (k, v) => {
+    if (present && present[v] !== 1) return 0;
+    return hi > lo ? (k - lo) / (hi - lo) : 0.5;
+  });
 }
 
 // The sweep's axis: down the bins, the top one first, each an equal share as

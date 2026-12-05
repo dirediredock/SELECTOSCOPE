@@ -1,5 +1,5 @@
 // The engine's spectral worker: the harmonics first, since FD starts from
-// them, then the principal components.
+// them, then the first principal component.
 
 import type { Graph } from "../pipeline/graph";
 import { componentVectors, harmonicVectors, seriate } from "../pipeline/seriations";

@@ -237,15 +237,17 @@ export function snakeXY(
   return { xy, cuts, spacing: u };
 }
 
-// Barycenter's placement, row by row from the densest down, in place on `lefts`:
+// Barycenter's placement, row by row from the densest down, then back up for
+// orphan bins (matching pipeline/ksnakes.ts topdown), in place on `lefts`:
 // each bin goes to the mean x of its members' neighbours in denser rows, as
-// those rows are placed, an edge d rows away weighing 1/d (the pull that
-// ordered it, pipeline/ksnakes.ts). Then the bins move apart only as far as
-// their spacing needs, keeping their order and the row inside [0, width]: the
-// least total squared distance from their wants, each weighted by its pull
-// (pool adjacent violators). A bin with nothing above keeps its justified
-// place, as a faint want. The densest row stays justified. The order, and so
-// the crossings, never change.
+// those rows are placed, an edge d rows away weighing 1/d. Then the bins move
+// apart only as far as their spacing needs, keeping their order and the row
+// inside [0, width]: the least total squared distance from their wants, each
+// weighted by its pull (pool adjacent violators). On the upward pass, any bin
+// with nothing above takes its neighbours below (weighted 1/d alike), while
+// the rest keep their wants from above; a truly isolated bin keeps its
+// justified place as a faint want. The densest row stays justified. The order,
+// and so the crossings, never change.
 function placeUnder(
   n: number,
   rows: SnakeBin[][],
@@ -280,27 +282,26 @@ function placeUnder(
   }
   const centre = (r: number, i: number) => lefts[r]![i]! + (slotsOf(rows[r]![i]!) * u) / 2;
 
-  for (let r = rows.length - 2; r >= 0; r--) {
+  const pullWant = (r: number, bin: SnakeBin, up: boolean) => {
+    let s = 0;
+    let c = 0;
+    for (const v of bin.members) {
+      for (let k = start[v]!; k < start[v + 1]!; k++) {
+        const w = nbr[k]!;
+        const q = rowOf[w]!;
+        if (up ? q <= r : q >= r) continue;
+        const pull = 1 / Math.abs(q - r);
+        s += pull * centre(q, binOf[w]!);
+        c += pull;
+      }
+    }
+    const half = (slotsOf(bin) * u) / 2;
+    return c > 0 ? { left: s / c - half, pull: c } : null;
+  };
+
+  const fitRow = (r: number, want: { left: number; pull: number }[]) => {
     const bins = rows[r]!;
     const ls = lefts[r]!;
-    if (!bins.length) continue;
-    // Each bin's left edge as it wants it, and how hard it pulls.
-    const want = bins.map((bin, i) => {
-      let s = 0;
-      let c = 0;
-      for (const v of bin.members) {
-        for (let k = start[v]!; k < start[v + 1]!; k++) {
-          const w = nbr[k]!;
-          const q = rowOf[w]!;
-          if (q <= r) continue;
-          const pull = 1 / (q - r);
-          s += pull * centre(q, binOf[w]!);
-          c += pull;
-        }
-      }
-      const half = (slotsOf(bin) * u) / 2;
-      return c > 0 ? { left: s / c - half, pull: c } : { left: ls[i]!, pull: 1e-3 };
-    });
     // Offsets that keep the spacing; then a non-decreasing fit of left - offset.
     const off: number[] = [0];
     for (let i = 1; i < bins.length; i++) off.push(off[i - 1]! + (slotsOf(bins[i - 1]!) + gaps[r]![i - 1]!) * u);
@@ -320,6 +321,32 @@ function placeUnder(
       const y = Math.min(hi, Math.max(0, b.sum / b.pull));
       for (let j = 0; j < b.count; j++, i++) ls[i] = y + off[i]!;
     }
+  };
+
+  const justified = lefts.map((ls) => ls.slice());
+  for (let r = rows.length - 2; r >= 0; r--) {
+    const bins = rows[r]!;
+    if (!bins.length) continue;
+    const want = bins.map((bin, i) => pullWant(r, bin, true) ?? { left: justified[r]![i]!, pull: 1e-3 });
+    fitRow(r, want);
+  }
+  // Upward pass for orphan bins (no edges to denser rows): pull them over
+  // their neighbours in sparser rows below, matching ksnakes.ts topdown().
+  for (let r = 1; r < rows.length - 1; r++) {
+    const bins = rows[r]!;
+    if (!bins.length) continue;
+    let hasOrphan = false;
+    const want = bins.map((bin, i) => {
+      const up = pullWant(r, bin, true);
+      if (up) return up;
+      const down = pullWant(r, bin, false);
+      if (down) {
+        hasOrphan = true;
+        return down;
+      }
+      return { left: justified[r]![i]!, pull: 1e-3 };
+    });
+    if (hasOrphan) fitRow(r, want);
   }
 }
 

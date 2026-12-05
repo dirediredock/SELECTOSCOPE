@@ -18,7 +18,7 @@ export const STAGE_NAMES: Record<Stage, string> = {
   shells: "Shells",
   hops: "Hops",
   harmonics: "Harmonics",
-  components: "Components",
+  components: "Similarity",
   fd2d: "Force layout",
   fd3d: "3D layout",
 };

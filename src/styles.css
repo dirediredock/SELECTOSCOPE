@@ -101,7 +101,7 @@
   --strip-top-trim: 0.5rem; /* 6px */
   /* Controls: each strip section is a gray tray; on it a track is raised and
      the chosen option pressed in, slate. A live tray (Selection set, Selection
-     count, Auto Sweep) is white, and its tracks recessed. */
+     count) is white, and its tracks recessed. */
   --tray: #dadde3;
   --tray-ring: 0 0 0 1px var(--edge);
   --tray-live: var(--panel);
@@ -131,7 +131,8 @@
   --fs-control: 1.0417rem; /* 12.5px */
   --fs-body: 0.875rem;
   --fs-title: 0.9375rem;
-  --fs-pane-title: 0.95rem;
+  --fs-pane-title: 1.1rem;
+  --fs-pane-meta: 0.95rem;
 
   --gap-control: 0.6rem;
   --gap-strip: 1.5rem;
@@ -585,8 +586,8 @@ textarea {
   white-space: nowrap;
 }
 
-/* A live tray: white, for the Selection set, the Selection count and Auto
-   Sweep's Run. Its tracks flip back to recessed, so they read on white. */
+/* A live tray: white, for the Selection set and the Selection count. Its
+   tracks flip back to recessed, so they read on white. */
 .control.is-live {
   background: var(--tray-live);
   box-shadow: var(--tray-live-shadow);
@@ -633,9 +634,9 @@ textarea {
 
 .strip-label {
   justify-self: start;
-  color: var(--text);
-  font-size: 1.0417rem; /* 12.5px */
-  font-weight: 600;
+  color: var(--text-strong);
+  font-size: 1.2rem; /* 14.4px */
+  font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -764,7 +765,8 @@ textarea {
 
 /* Help toggle: Help's ?, an on-off with no word. A section's
    nesting drawn as circles: a round tray the tray's height, a round raised
-   track, and on, a pressed-in slate thumb filling it, as a Choice's does. */
+   track, and on, a pressed-in slate thumb filling it, as a Choice's does.
+   The thumb fades in and out. */
 .help-toggle {
   display: flex;
   padding: var(--tray-pad);
@@ -794,15 +796,11 @@ textarea {
   border-radius: 50%;
   box-shadow: var(--pick-shadow);
   opacity: 0;
-  transform: scale(0.6);
-  transition:
-    opacity 280ms var(--ease-thumb),
-    transform 280ms var(--ease-thumb);
+  transition: opacity 280ms var(--ease-thumb);
 }
 
 .help-track[aria-pressed="true"] .help-thumb {
   opacity: 1;
-  transform: none;
 }
 
 .help-glyph {
@@ -951,6 +949,59 @@ textarea {
   color: var(--pick-text);
 }
 
+/* Auto Sweep's transport: larger glyphs, styled as Help's ?. Idle or paused,
+   a raised track; running, a pressed-in slate thumb fills it with a 2px gap
+   all round (the ? keeps 3px). The thumb fades in and out. */
+.transport.is-sweep {
+  --glyph-scale: 1.35;
+  position: relative;
+}
+
+.transport.is-sweep:not(:disabled),
+.transport.is-sweep:hover:not(:disabled),
+.transport.is-sweep.is-running,
+.transport.is-sweep.is-running:hover:not(:disabled),
+.transport.is-sweep.is-running:active:not(:disabled) {
+  background: var(--track-raised);
+  border-color: transparent;
+  box-shadow: var(--track-raised-ring);
+}
+
+.transport.is-sweep:not(:disabled) {
+  color: var(--text);
+}
+
+.transport.is-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0.1667rem; /* 2px */
+  background: var(--pick);
+  border-radius: inherit;
+  box-shadow: var(--pick-shadow);
+  opacity: 0;
+  transition: opacity 280ms var(--ease-thumb);
+}
+
+.transport.is-sweep.is-running::before {
+  opacity: 1;
+}
+
+.transport.is-sweep.is-running,
+.transport.is-sweep.is-running:hover:not(:disabled),
+.transport.is-sweep.is-running:active:not(:disabled) {
+  color: var(--pick-text);
+}
+
+.transport.is-sweep > span {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transport.is-sweep::before {
+    transition: none;
+  }
+}
+
 /* Stepper: − and + as round buttons about a readout that is plain text. */
 .stepper {
   display: inline-flex;
@@ -997,7 +1048,7 @@ textarea {
   cursor: pointer;
 }
 
-/* The hold stepper (Sweep controls' Arrow): ▼ and ▲ about a plain word with no
+/* The hold stepper (Auto Sweep's Manual): ▼ and ▲ about a plain word with no
    click. Disabled, it dims in place, as a slider does. */
 .stepper-word {
   padding: 0 0.2rem;
@@ -1112,7 +1163,8 @@ textarea {
 }
 
 /* The veil: one even 30% opacity over the idle part of a partly idle tray
-   (NodeLink's layouts while Interactive is on), the rest at full strength. A wholly idle tray fades whole instead (.control.is-idle). Under
+   (NodeLink's layouts while Interactive is on, Auto Sweep's settings while
+   no sweep is active), the rest at full strength. A wholly idle tray fades whole instead (.control.is-idle). Under
    either, each control stays disabled but is drawn as when live, so the fade
    is the only dimming. */
 .veil {
@@ -1491,6 +1543,12 @@ textarea {
   user-select: none;
 }
 
+/* Its Auto Sweep runs: the gray of a passed pane. Before .is-focused, so
+   focus wins. */
+.pane.is-sweeping {
+  background: var(--pane-passed);
+}
+
 .pane.is-focused {
   background: var(--pane-focused);
 }
@@ -1542,13 +1600,12 @@ textarea {
   outline-offset: calc(-1 * var(--focus-offset));
 }
 
-/* The sweep strip: on the sweeping pane alone, the band on a faint rail, in
-   the title's colour. It steps with the band, so only its fade moves. */
+/* The sweep strip: on the sweeping pane alone, the band in the title's
+   colour on a faint rail of the same. It steps with the band, so only its fade moves. */
 .pane-sweep-strip {
   position: relative;
   flex: 1;
-  height: 0.1667rem; /* 2px */
-  overflow: hidden;
+  height: 0.25rem; /* 3px */
   color: var(--pane-title);
   background: color-mix(in srgb, currentColor 22%, transparent);
   border-radius: var(--radius-pill);
@@ -1560,9 +1617,9 @@ textarea {
   opacity: 1;
 }
 
-/* Hovered, the rail thickens, so the band reads as something to click. */
-.pane-sweep-hit:enabled:hover .pane-sweep-strip {
-  height: 0.3333rem; /* 4px */
+/* Hovered, the band turns white, so it reads as something to click. */
+.pane-sweep-hit:enabled:hover .pane-sweep-band {
+  background: #fff;
 }
 
 .pane.is-focused .pane-sweep-strip {
@@ -1575,6 +1632,7 @@ textarea {
   bottom: 0;
   background: currentColor;
   border-radius: inherit;
+  box-shadow: 0 0 0 var(--edge-w) #fff; /* a white hairline round the band */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1745,16 +1803,17 @@ textarea {
   opacity: 1;
 }
 
-/* The title and its subtitle, one line tall. A subtitle that doesn't fit wraps
-   onto a second line, which is clipped, so it hides whole before the title
-   loses a letter. It takes the room up to the percent. The padding, cancelled
+/* The title and its subtitle's parts, one line tall. A part that doesn't fit
+   wraps onto a second line, which is clipped, taking every later part with
+   it: the last part hides first, and all hide before the title loses a
+   letter. It takes the room up to the percent. The padding, cancelled
    by the margin, leaves the title's focus ring inside the clip. */
 .pane-heading {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   row-gap: 1rem;
   height: calc(var(--fs-pane-title) + 0.5rem + 2 * 0.1333rem);
   margin: -0.1333rem;
@@ -1766,15 +1825,15 @@ textarea {
    band toggles the menu. A title too long for a narrow pane ends in an ellipsis; the percent never does. */
 .pane-title {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip;
   text-overflow: ellipsis;
   padding: 0.25rem 0.5rem;
   background: transparent;
   border: 0;
-  color: var(--pane-title);
+  color: var(--text);
   font: inherit;
   font-size: var(--fs-pane-title);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1794,20 +1853,24 @@ textarea {
   outline: var(--focus-ring);
 }
 
-/* What the pane's strip has chosen: a readout, a step softer and smaller than
-   the title, in sentence case. It follows the title's colour, hover included,
-   and a click on it toggles the menu as the rest of the band does. It sits
-   centred on the title, nudged up so its lowercase reads level with the caps. */
+/* What the pane is about and what its strip has chosen: smaller and softer
+   than the title, set apart by its regular weight and sentence case, sharing
+   the title's baseline. It follows the header's hover and focus ink, and a
+   click on it toggles the menu as the rest of the band does. */
 .pane-subtitle {
   flex: none;
   margin-left: 0.1rem;
   color: var(--pane-title);
-  font-size: calc(var(--fs-pane-title) * 0.85);
+  font-size: var(--fs-pane-meta);
   font-weight: 400;
   line-height: 1;
-  white-space: nowrap;
-  opacity: 0.75;
-  transform: translateY(-0.08em);
+  /* pre, not nowrap: a later part's leading space would drop at its line's start. */
+  white-space: pre;
+  opacity: 0.8;
+}
+
+.pane-subtitle + .pane-subtitle {
+  margin-left: 0;
 }
 
 .pane-header:hover .pane-subtitle {
@@ -1818,66 +1881,8 @@ textarea {
   color: #fff;
 }
 
-/* This pane's sweep runs: a play glyph before the title, in the
-   title's neutral colour. An indicator, not a control. It pushes the title
-   right, and the heading's growth keeps the percent at the far end. */
-.pane-sweep {
-  flex: none;
-  display: flex;
-  align-items: center;
-  /* The header's 0.5rem gap and the title's 0.5rem padding, less this,
-     leave 0.6rem to the title's text. */
-  margin-right: -0.4rem;
-  padding-left: 0.5rem;
-  /* Centred on the capitals rather than the line, it reads level with them. */
-  position: relative;
-  top: -0.0833rem; /* 1px */
-  color: var(--pane-title);
-  font-size: var(--fs-pane-title);
-  line-height: 1;
-}
-
-.pane-sweep .glyph {
-  width: 0.78em;
-  height: 0.86em;
-}
-
-/* While the sweep runs, the glyph pulses: a process is running. Paused, it
-   holds still. */
-.pane-sweep.is-running .glyph {
-  transform-origin: center;
-  animation: sweep-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes sweep-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.35;
-    transform: scale(0.88);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pane-sweep.is-running .glyph {
-    animation: none;
-  }
-}
-
-/* It follows the title's colour, hover included. */
-.pane-header:hover .pane-sweep {
-  color: var(--text-strong);
-}
-
-.pane.is-focused .pane-sweep {
-  color: #fff;
-}
-
-/* The zoom percent at the header's right end, at the title's size but regular
-   weight, so it reads as a readout rather than a second title. A click fits all. */
+/* The zoom percent at the header's right end, at the subtitle's size and
+   regular weight, so it reads as a readout rather than a second title. A click fits all. */
 .pane-zoom {
   flex: none;
   padding: 0.25rem 0.5rem;
@@ -1885,7 +1890,7 @@ textarea {
   border: 0;
   color: var(--pane-title);
   font: inherit;
-  font-size: var(--fs-pane-title);
+  font-size: var(--fs-pane-meta);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -1989,6 +1994,13 @@ textarea {
   grid-template-columns: minmax(0, 1fr);
   height: 2.1667rem; /* 26px */
   cursor: pointer;
+}
+
+/* The type names, set as pane titles are everywhere: caps, bold, tracked. */
+.list-row.is-menu .list-text {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .list-row.is-menu:hover::before,

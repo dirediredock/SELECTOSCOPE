@@ -61,7 +61,7 @@ const poly = (pts: readonly (readonly number[])[]) => pts.map((p) => p.join(",")
 // across the frames' edges.
 export function InterfaceMap() {
   const W = 260;
-  const widths = [30, 30, 70, 37, 36, 34];
+  const widths = [36, 95, 21, 21, 32, 32];
   const xs = widths.map((_, i) => 4 + widths.slice(0, i).reduce((a, b) => a + b + 3, 0));
   const top = 26;
   const h = 70;
@@ -536,7 +536,7 @@ export function ShapeOrder({ measure }: { measure: CensusMeasure }) {
 // way through a pass, the band's front a crisp line and behind it a short
 // comet tail, the band's opening area, its tint fading out away from the
 // front, and at the pane's centre a chevron knocked out of a slate disc (the focused pane's
-// colour) pointing the way it travels: top to bottom and, with Vertical off,
+// colour) pointing the way it travels: Vertical, top to bottom, and Horizontal,
 // left to right.
 export function SweepBand() {
   const W = 70;
@@ -588,8 +588,8 @@ export function SweepBand() {
         {glow("help-band-down", true)}
         {glow("help-band-across", false)}
       </defs>
-      {pane(10, true, "VERTICAL on")}
-      {pane(W + 40, false, "VERTICAL off")}
+      {pane(10, true, "VERTICAL")}
+      {pane(W + 40, false, "HORIZONTAL")}
     </Figure>
   );
 }

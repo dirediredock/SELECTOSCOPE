@@ -3,11 +3,12 @@ import { FORMS, SERIATIONS } from "../controlOptions";
 import { datasetStore } from "./dataset";
 import { fitView } from "./fitRequests";
 import { paneRowStore, retyped } from "./paneRow";
-import type { SlotId } from "./paneRow";
+import type { Slot, SlotId } from "./paneRow";
 
 // The Matrix's settings, chosen in the bottom strip while it is focused.
 // Each matrix slot has its own. All reset on a dataset switch, which is a
-// fresh start.
+// fresh start: the row's matrices open on Proximity, Similarity, Proximity,
+// ..., left to right, so the default row shows both orders side by side.
 
 export type Seriation = (typeof SERIATIONS)[number]["id"];
 export const DEFAULT_SERIATION: Seriation = "harm1";
@@ -24,7 +25,15 @@ const OPENING: MatrixSettings = { seriation: DEFAULT_SERIATION, form: DEFAULT_FO
 
 type BySlot = Partial<Record<SlotId, MatrixSettings>>;
 
-export const matrixPaneStore = createStore<{ bySlot: BySlot }>({ bySlot: {} });
+// Each matrix in the line-up, in row order, takes the next order in turn.
+function opening(slots: readonly Slot[]): BySlot {
+  const matrices = slots.filter((x) => x.type === "matrix");
+  return Object.fromEntries(
+    matrices.map((x, i) => [x.slot, { ...OPENING, seriation: SERIATIONS[i % SERIATIONS.length].id }]),
+  );
+}
+
+export const matrixPaneStore = createStore<{ bySlot: BySlot }>({ bySlot: opening(paneRowStore.get().slots) });
 
 export const matrixIn = (s: { bySlot: BySlot }, slot: SlotId) => s.bySlot[slot] ?? OPENING;
 export const matrixOf = (slot: SlotId) => matrixIn(matrixPaneStore.get(), slot);
@@ -46,14 +55,24 @@ export function setForm(slot: SlotId, form: Form) {
 }
 
 datasetStore.subscribe((s, prev) => {
-  if (s.graph !== prev.graph) matrixPaneStore.set({ bySlot: {} });
+  if (s.graph !== prev.graph) matrixPaneStore.set({ bySlot: opening(paneRowStore.get().slots) });
 });
 
-// A slot that becomes a matrix starts from the defaults.
+// A slot that becomes a matrix starts from the defaults, on the order no
+// other matrix in the row shows: the one missing when the row shows one, else
+// Proximity. A slot that stops being a matrix drops its settings.
 paneRowStore.subscribe((s, prev) => {
   const fresh = retyped(s.slots, prev.slots);
-  if (!fresh.some((slot) => matrixPaneStore.get().bySlot[slot])) return;
+  if (!fresh.length) return;
   const bySlot = { ...matrixPaneStore.get().bySlot };
   fresh.forEach((slot) => delete bySlot[slot]);
+  for (const slot of fresh) {
+    if (s.slots.find((x) => x.slot === slot)?.type !== "matrix") continue;
+    const shown = new Set(
+      s.slots.filter((x) => x.type === "matrix" && bySlot[x.slot]).map((x) => bySlot[x.slot]!.seriation),
+    );
+    const missing = shown.size === 1 ? SERIATIONS.find((o) => !shown.has(o.id))!.id : DEFAULT_SERIATION;
+    bySlot[slot] = { ...OPENING, seriation: missing };
+  }
   matrixPaneStore.set({ bySlot });
 });

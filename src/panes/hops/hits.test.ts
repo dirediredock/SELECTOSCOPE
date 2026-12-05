@@ -44,4 +44,19 @@ describe("polylineHitTester", () => {
     expect(hit.itemsInPolygon([14, 2, 18, 2, 16, 8])).toEqual([0]);
     expect(hit.itemsInPolygon([2, 12, 8, 12, 5, 18])).toEqual([]);
   });
+
+  it("ignores unlanded empty-slice nodes without creating phantom bridge segments", () => {
+    // Node 0 at y = 0, node 1 unlanded (empty slice), node 2 at y = 40.
+    // The midpoint between node 0's end (20, 0) and node 2's start (0, 40) is (10, 20).
+    const p = Float32Array.of(0, 0, 20, 0, 0, 40, 20, 40);
+    const off = Uint32Array.of(0, 2, 2, 4);
+    const h = polylineHitTester(
+      () => p,
+      () => off,
+    );
+    expect(h.itemAt(10, 20)).toBeNull();
+    expect(h.itemAt(10, 0)).toBe(0);
+    expect(h.itemAt(10, 40)).toBe(2);
+    expect(h.itemsInRect(8, 18, 12, 22)).toEqual([]);
+  });
 });

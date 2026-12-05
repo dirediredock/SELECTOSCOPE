@@ -119,7 +119,8 @@ export function SetCountView(props: {
 
 // Selection controls: which set(s) a shape writes, the two sets' sizes, how
 // a shape is drawn, and a hop out or back. Every shape replaces the set(s) it
-// writes. The last two rest while a sweep is active. At the right, the theme.
+// writes. The last two rest while a sweep is active. Contrast sits with the
+// selection set, as it fades all but the set. At the right, the theme: Dark.
 export function TopBar() {
   const tool = useStore(controlsStore, (s) => s.tool);
   const selectMode = useStore(controlsStore, (s) => s.selectMode);
@@ -133,7 +134,7 @@ export function TopBar() {
   const shrink = canShrink(sets);
   const hops = hopCount(sets);
   // While a sweep is active the panes show its band, not the sets, so the
-  // Brush and Extend set trays fade whole, as idle Sweep controls do.
+  // Brush and Extend set trays fade whole.
   const sweeping = useStore(sweepRunStore, (s) => s.slot !== null);
   return (
     <header className="topbar">
@@ -154,6 +155,7 @@ export function TopBar() {
             value={selectMode}
             onPick={setSelectMode}
           />
+          <Slider label="Contrast" range={CONTRAST} value={contrast} onChange={setContrast} />
         </Section>
         <Section label="Selection count" tip={sweeping ? TEXT.top.countSweepTip : TEXT.top.countTip} live>
           <SetCount type="node" total={graph?.n ?? null} />
@@ -179,7 +181,6 @@ export function TopBar() {
 
       <div className="topbar-right">
         <Section label="Theme" tip={TEXT.top.themeTip}>
-          <Slider label="Contrast" range={CONTRAST} value={contrast} onChange={setContrast} />
           <Switch label="Dark" on={theme === "dark"} onToggle={toggleTheme} />
         </Section>
       </div>

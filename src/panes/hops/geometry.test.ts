@@ -117,10 +117,29 @@ describe("censusValues", () => {
     expect([...censusStructure(path5).values.degree]).toEqual([0.25, 0.5, 0.5, 0.5, 0.25]);
   });
 
-  it("reads skew as the tail past the mean hop less the lead before it, a share of the eccentricity", () => {
+  it("reads skew as the tail past the median hop less the lead before it, a share of the eccentricity", () => {
     // An end [1, 1, 1, 1] and the middle [2, 2] are even, so neither is skewed;
     // the end's neighbour [2, 1, 1] starts heavy and trails off.
-    expect(fixed(censusStructure(path5).values.skew)).toEqual([0, 0.1, 0, 0.1, 0]);
+    expect(fixed(censusStructure(path5).values.skew)).toEqual([0, 0.2667, 0, 0.2667, 0]);
+  });
+
+  it("does not invert skew sign on <10% tails and stays antisymmetric on mirrored shapes", () => {
+    // K_100: [99, 9702] has >90% mass in hop 1 (late climb) — median-centered skew is 0, never positive.
+    const k100: HopCensus = {
+      ecc: Uint32Array.of(1),
+      offset: Uint32Array.of(0, 2),
+      stubs: Uint32Array.of(99, 9702),
+    };
+    expect(censusStructure(k100).values.skew[0]).toBeCloseTo(0, 12);
+    // [2, 1, 1, 0] vs [1, 1, 2, 0]: exact opposite skew.
+    const mirror: HopCensus = {
+      ecc: Uint32Array.of(3, 3),
+      offset: Uint32Array.of(0, 4, 8),
+      stubs: Uint32Array.of(2, 1, 1, 0, 1, 1, 2, 0),
+    };
+    const [a, b] = censusStructure(mirror).values.skew;
+    expect(a!).toBeGreaterThan(0);
+    expect(b!).toBeCloseTo(-a!, 12);
   });
 
   it("reads spread as the standard deviation in hops, a share of the eccentricity", () => {
@@ -190,6 +209,22 @@ describe("censusOrder", () => {
     expect([p.xy[0], p.xy[4]]).toEqual([200, 300]);
     expect([p.xy[12], p.xy[16]]).toEqual([100, 200]);
     expect([p.xy[18], p.xy[20]]).toEqual([0, 50]);
+  });
+
+  it("excludes unlanded nodes when scaling and ranking during progressive streaming", () => {
+    // Node 0 and node 2 landed (reach 0.5 and 0.1667); node 1 unlanded (placeholder 0).
+    const partial: HopCensus = {
+      ecc: Uint32Array.of(2, 0, 2),
+      offset: Uint32Array.of(0, 3, 3, 6),
+      stubs: Uint32Array.of(1, 2, 1, 2, 1, 0),
+    };
+    const present = Uint8Array.of(1, 0, 1);
+    const pst = censusStructure(partial, present);
+    for (const byRank of [false, true]) {
+      const ord = censusOrder(pst, "reach", byRank);
+      // Landed nodes span [0, 1] cleanly without being compressed by node 1's placeholder 0.
+      expect(fixed(ord.place)).toEqual([1, 0, 0]);
+    }
   });
 });
 

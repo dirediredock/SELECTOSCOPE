@@ -146,10 +146,14 @@ export interface OwnLayouts {
   bespoke3d?: Float64Array;
 }
 
-// The dataset's own layouts, normalized.
+// The dataset's own layouts, normalized. Flatness is tested after normalization
+// so small-unit 3D coordinates are not misclassified as flat.
 export function ownLayouts(own2d: Float64Array | undefined, own3d: Float64Array | undefined): OwnLayouts {
   const out: OwnLayouts = {};
-  if (own3d && !isFlat(own3d)) out.bespoke3d = normalize(own3d, 3);
+  if (own3d) {
+    const norm3d = normalize(own3d, 3);
+    if (!isFlat(norm3d)) out.bespoke3d = norm3d;
+  }
   if (own2d) out.bespoke2d = { coords: normalize(own2d, 2), origin: "bespoke" };
   else if (own3d) out.bespoke2d = { coords: normalize(flattened(own3d), 2), origin: "derived" };
   return out;
@@ -237,8 +241,17 @@ export function spectralSeed(harm: Float64Array[], n: number, dim: number) {
       for (let i = 0; i < size; i++) {
         const [cos, sin] = turn(i, size);
         const v = order[start + i];
-        xy[v * dim] += TWIN_SPREAD * spacing * cos;
-        xy[v * dim + 1] += TWIN_SPREAD * spacing * sin;
+        if (dim === 3) {
+          // Spread twins in 3D as well as (x, y) so a flat z-seed never traps FD 3D in a plane.
+          const z = 1 - (2 * (i + 0.5)) / size;
+          const r = Math.sqrt(Math.max(0, 1 - z * z));
+          xy[v * dim] += TWIN_SPREAD * spacing * r * cos;
+          xy[v * dim + 1] += TWIN_SPREAD * spacing * r * sin;
+          xy[v * dim + 2] += TWIN_SPREAD * spacing * z;
+        } else {
+          xy[v * dim] += TWIN_SPREAD * spacing * cos;
+          xy[v * dim + 1] += TWIN_SPREAD * spacing * sin;
+        }
       }
     }
     start = end;
@@ -272,9 +285,10 @@ export function forceDirected3d(
 // k^2 / d, edges pull in by d^2 / k, distances floored at 0.01, and each
 // pass moves every node by the temperature along its force (or less, when
 // the force is under 0.01). The temperature starts at a tenth of the seed's
-// width and falls linearly, and the run stops once the mean step is under
-// 1e-4. Why each node steps by the temperature: a hub's large force can't
-// fling it, so the run never needs a velocity or a cap per node.
+// width and falls linearly, and the run stops once ||step||_F / n < 1e-4
+// (matching NetworkX's norm(delta_pos) / nnodes). Why each node steps by the
+// temperature: a hub's large force can't fling it, so the run never needs a
+// velocity or a cap per node.
 function fruchtermanReingold(
   g: Graph,
   harm: Float64Array[],

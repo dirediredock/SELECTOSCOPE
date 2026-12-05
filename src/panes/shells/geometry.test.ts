@@ -156,6 +156,16 @@ describe("snakeXY with a pull (Barycenter)", () => {
       expect(p.xy[2 * v]).toBeLessThanOrEqual(350);
     }
   });
+
+  it("aligns an orphan bin in a middle shell over its neighbour in a sparser shell below", () => {
+    // Node 6 in K2 has no edge to K3 (orphan), only to node 2 (x = 250) in K1 below.
+    // Node 4 in K2 connects to node 5 (x = 200) in K3 above.
+    const orphanPull = { source: Uint32Array.of(0, 1, 2, 4), target: Uint32Array.of(4, 4, 6, 5) };
+    const p = snakeXY(st, pulled.onion, st.orders.separate.topdown, onionY, 400, false, orphanPull);
+    // Justified, node 6 would sit at 350; pulled by node 2 (x = 250), it sits right above it (or pushed cleanly by node 4).
+    expect(p.xy[2 * 6]).toBeCloseTo(275, 5);
+    expect(p.xy[2 * 4]).toBeCloseTo(175, 5);
+  });
 });
 
 describe("sweepAxisX", () => {

@@ -13,11 +13,13 @@ async function load() {
   const sweep = await import("./sweepRun");
   const { datasetStore } = await import("./dataset");
   const { paneRowStore, setSlotType } = await import("./paneRow");
-  const matrix = paneRowStore.get().slots.find((x) => x.type === "matrix")!.slot;
+  // The line-up opens with two matrices; the showcase sweeps one at random.
+  const matrices = paneRowStore.get().slots.filter((x) => x.type === "matrix").map((x) => x.slot);
+  const matrix = matrices[0];
   // A new graph each time, as a dataset switch lands one.
   const land = () =>
     datasetStore.set({ graph: { edgeSource: Uint32Array.of(0), edgeTarget: Uint32Array.of(1) } as unknown as Graph });
-  return { ...sweep, land, matrix, setSlotType };
+  return { ...sweep, land, matrix, matrices, setSlotType };
 }
 
 describe("the showcase", () => {
@@ -30,10 +32,21 @@ describe("the showcase", () => {
     vi.unstubAllGlobals();
   });
 
-  it("sweeps the Matrix on the dataset the app opens on", async () => {
+  it("sweeps a Matrix on the dataset the app opens on", async () => {
     const m = await load();
     m.land();
-    expect(m.sweepRunStore.get()).toMatchObject({ slot: m.matrix, paused: false });
+    expect(m.sweepRunStore.get()).toMatchObject({ paused: false });
+    expect(m.matrices).toContain(m.sweepRunStore.get().slot);
+  });
+
+  it("picks either matrix at random", async () => {
+    for (const [r, i] of [[0, 0], [0.99, 1]] as const) {
+      const random = vi.spyOn(Math, "random").mockReturnValue(r);
+      const m = await load();
+      m.land();
+      expect(m.sweepRunStore.get().slot).toBe(m.matrices[i]);
+      random.mockRestore();
+    }
   });
 
   it("opens every later dataset still", async () => {
@@ -45,7 +58,7 @@ describe("the showcase", () => {
 
   it("needs a Matrix in the line-up, and is spent without one", async () => {
     const m = await load();
-    m.setSlotType(m.matrix, "nodelink");
+    m.matrices.forEach((slot) => m.setSlotType(slot, "nodelink"));
     m.land();
     expect(m.sweepRunStore.get().slot).toBe(null);
     m.setSlotType(m.matrix, "matrix");

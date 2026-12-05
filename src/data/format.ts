@@ -41,8 +41,9 @@ export interface BuildJson {
   hopcensus: { ecc: number[]; stubs: number[] };
 }
 // Older format-1 builds also carry `centrality`, the Shells orders'
-// `crossings`, and `seed`, `has_labels` and `report` in meta. Nothing reads
-// them, so fromJson skips them and those files still open.
+// `crossings`, retired matrix seriations (`harm2`, `harm3`, `pc2`, `pc3`),
+// and `seed`, `has_labels` and `report` in meta. Nothing reads them, so
+// fromJson skips them and those files still open.
 
 type LayoutKey = "fd_2d" | "fd_3d" | "bespoke_2d" | "bespoke_3d";
 
@@ -140,7 +141,8 @@ export function fromJson(json: BuildJson): Graph {
     layoutOwn2dOrigin: meta.layouts.bespoke_2d ?? "bespoke",
     layoutOwn3d: layout("bespoke_3d"),
     harmonics: null,
-    seriations: Object.fromEntries(Object.entries(json.seriations).map(([k, v]) => [k, Uint32Array.from(v!)])),
+    // Older builds carry orders the matrix no longer offers; only its own load.
+    seriations: Object.fromEntries(SERIATIONS.filter((k) => json.seriations[k]).map((k) => [k, Uint32Array.from(json.seriations[k]!)])),
     cores: { core, onion },
     ksnakes: {
       core,

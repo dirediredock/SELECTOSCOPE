@@ -13,7 +13,7 @@ Consider these steps as a quick start:
 3. Then look across to other panes, the same nodes highlight with blue and edges with orange, wherever they sit in their respective visual patterns.
 4. Click ▲ in EXTEND SET to grow your selection by one hop, and see how far the selection spreads.
 5. Hover the SELECTION COUNT in the top control strip and click CLEAR to start over, or lasso an empty region in any pane.
-6. Run AUTO SWEEP at the bottom control strip to scan an animated selection band area across the vertical span of the pane, then watch the selection across every other pane.
+6. Run AUTO SWEEP at the bottom control strip to scan an animated selection band across the pane, then watch the selection across every other pane.
 
 Click ? to come back to this HELP pane at any time.
 
@@ -29,7 +29,7 @@ Drag in any pane to draw a selection area, any selected items replace the existi
 With BRUSH choose a modality for the drawn selection.
 Hold Shift while dragging to add to the selection, or Alt (Windows) or Option (MacOS) to remove.
 Click a hovered item (in red) to add or remove it from the selection set.
-Choose in SELECTION SET whether a drawn area takes NODES, EDGES or BOTH. In a pane with only node items, EDGES mode takes the edges between the nodes inside the drawn area.
+Choose in SELECTION SET whether a drawn area takes NODES, EDGES or BOTH. In a pane with only node items, EDGES mode takes the edges between the nodes inside the drawn area. Slide CONTRAST in SELECTION SET to fade everything but the selection set.
 SELECTION COUNT shows how much of the graph each set holds. Hover and click CLEAR to empty the selection set.
 Click ▲ in EXTEND SET to grow your selection by one hop; ▼ steps back, but never removes what you picked yourself.
 An empty drawn area in any pane clears an existing selection.
@@ -43,7 +43,7 @@ Click a pane's zoom % at the respective pane header (or bottom control strip) to
 Click a pane's header to change its pane type or aspect ratio (pane width). Multiple copies of the same pane type are allowed.
 Drag the border between two panes to resize them. Double-click it to make panes on each side of the border have equal pane width.
 When the browser window is taller than it is wide, panes keep their shapes at full height and scroll sideways instead.
-Slide CONTRAST in the top control strip to fade everything but the selection set, and turn on DARK to make selections stand out more, in some cases.
+Turn on DARK in THEME to make selections stand out more, in some cases.
 
 PANES
 
@@ -72,6 +72,8 @@ ONION for a sort based on the onion decomposition, or how deep a node sits in th
 
 Every sort but LABELS (A–Z) shows each node's value, a whole number, in a column between its number and its label. When the pane is narrow, the node number hides first, so the value and the label keep the room.
 
+Toggle REVERSE to flip the vertical order of the rows.
+
 NODELINK PANE
 
 Nodes are points and edges are lines that link connected node pairs, a familiar and intuitive visual representation of network structure. For selection, a drawn area takes the node points inside in NODES mode, the edges they share in EDGES mode, and both in BOTH mode.
@@ -82,17 +84,17 @@ Toggle INTERACTIVE mode to start a force-directed simulation from the current la
 
 MATRIX PANE
 
-This pane surfaces visual patterns from matrix seriation, or the symmetric ordering of nodes along the side of the matrix. For selection, a drawn area takes the edge points inside it: in EDGES mode the edge points directly, in BOTH mode their node endpoints as well. In NODES mode a drawn area only selects matrix gridlines.
+This pane surfaces visual patterns from matrix seriation, or the symmetric ordering of nodes along the side of the matrix. For selection, a drawn area takes the edge points inside it: in EDGES mode the edge points directly, in BOTH mode their node endpoints as well. In NODES mode a drawn area only selects the nodes whose column gridlines it crosses.
 
 Layout: The visual idiom is the classic Adjacency Matrix, where edges are points, and their respective nodes drawn as lines along rows and columns. By default the matrix is shown as a DIAMOND with the diagonal running vertically, though the traditional SQUARE view is also available.
 
-The visual pattern surfaced by edge points can reveal positional or structural information about nodes. We use spectral seriation to capture positional information, or where in the topology two nodes are; and Principal Component Analysis (PCA) seriation to capture structural information, or how similar the neighborhoods of two nodes are.
+The visual pattern surfaced by edge points can reveal positional or structural information about nodes, by one of two diagonal orders.
 
-For positional information: the H1, H2 and H3 diagonal orders are the first three harmonics of the graph's Laplacian, smoothest first. Each spectral harmonic places linked nodes close in the visual pattern. The first harmonic is H1, which surfaces a visual pattern that results from the node ordering following the Fiedler eigenvector, the smoothest harmonic. The next harmonics are H2 and H3 (no eponyms), each orthogonal to all previous harmonics.
+PROXIMITY captures positional information, or where in the topology two nodes are. It uses spectral seriation, ordering nodes by the Fiedler eigenvector, the first and smoothest harmonic of the graph's Laplacian, which places linked nodes close in the visual pattern. The diagonal polar ends, or the extremes of the visual pattern, are the graph's two mass-balanced poles.
 
-For structural information: the PC1, PC2 and PC3 diagonal orders come from the PCA of the nodes' neighborhoods. Each PC places nodes with similar neighborhoods close, whether or not they are linked. The first PC is PC1, which explains the most variance: the diagonal polar ends, or the extremes of the visual pattern, surface the strongest contrast between neighborhoods. Next are PC2 and PC3, which explain the next most variance, each orthogonal to the PCs before them.
+SIMILARITY captures structural information, or how similar the neighborhoods of two nodes are. It uses Principal Component Analysis (PCA) seriation, ordering nodes by the first principal component of their neighborhoods, which places nodes with similar neighborhoods close, whether or not they are linked. The diagonal polar ends surface the strongest contrast between neighborhoods.
 
-Every diagonal order starts from its denser pole, with the higher mean degree facing the top of the pane.
+Both diagonal orders start from their denser pole, with the higher mean degree facing the top of the pane.
 
 SHELLS PANE
 
@@ -116,7 +118,7 @@ This pane shows how eccentricity varies within the graph. Eccentricity is the di
 
 Layout: Shown is a new visual idiom we call HopCensus, where each node is visually encoded by a polyline. A polyline is drawn from a vector of integers in a shared coordinate system: stubs (edge ends) met for the first time at each hop from the node, starting from its degree at hop 0, until the whole graph is traversed. The shape of the polyline comes from the varying stub counts, while the traversal extent in hops maps to the length of polyline, or the node's eccentricity (reported as text on the right side of the pane). Locally, polylines are drawn within a unit square, all share the same vertical scale; the tallest and longest set the relative extremes within the unit square. In the overall vertical span of the pane, the most central nodes are at the top (shortest polyline lengths, the radius nodes), while the nodes on the graph's perimeter are at the bottom (longest polyline lengths, the diameter endpoint nodes).
 
-The SPACING slider sets how far the polylines move horizontally, following a chosen ordering by polyline shape similarity:
+The SPACING slider sets how far the polylines move horizontally, following a chosen ordering by a measure of polyline shape:
 
 DEGREE is a measure of degree centrality in percent, or the number of neighbor nodes a given node has, divided by the number of other nodes (node count minus one). The first value of a polyline is the node's degree, the stubs met at hop 0. Polylines that start high (large degree) move to the left, while polylines that start low (small degree) move to the right.
 
@@ -124,11 +126,11 @@ REACH is a measure of where the mean of the polyline shape is, in terms of hops.
 
 SPREAD is a measure of how much of the polyline shape spreads horizontally over hops. Polyline shapes that spread over many hops move to the left, while polylines that have a narrow peak move to the right. In percent, the standard deviation of the polyline in hops, as a share of length in hops.
 
-SKEW is a measure of how much of the polyline shape exists before or after the mean hop. Polylines whose bulk shape occurs in early hops and trail off in a long tail move to the left, while a polyline shape that starts shallow and climbs later moves to the right. In percent, how much further the polyline's last tenth of stubs lies past its mean hop, versus its first tenth lies before the mean hop, as a share of length in hops.
+SKEW is a measure of how much of the polyline shape exists before or after the median hop. Polylines whose bulk shape occurs in early hops and trail off in a long tail move to the left, while a polyline shape that starts shallow and climbs later moves to the right. In percent, how much further the polyline's last tenth of stubs lies past its median hop, versus its first tenth lies before the median hop, as a share of length in hops.
 
 AUTO SWEEP
 
-Click RUN in the bottom control strip to automatically sweep a selection area across the extent of the focused pane. By default the scan runs from the top of the pane to the bottom. Turn off VERTICAL to sweep left to right. The AREA setting sets how much of the pane the band covers, while SPEED sets how fast the band travels. The band highlights what a drawn area would take with the current SELECTION SET mode. The animated thin strip in the pane footer reports the progress of the sweep; click to toggle wrap around behavior that restarts as it leaves the end, rather than restarting after a full sweep.
+Click RUN in the bottom control strip to automatically sweep a selection area across the extent of the focused pane. By default the scan runs from the top of the pane to the bottom. Pick HORIZONTAL to sweep left to right. The AREA setting sets how much of the pane the band covers, while SPEED sets how fast the band travels. The band highlights what a drawn area would take with the current SELECTION SET mode. The animated thin strip in the pane footer reports the progress of the sweep; click to toggle wrap around behavior that restarts as it leaves the end, rather than restarting after a full sweep.
 
 While a sweep is active, BRUSH and EXTEND SET are on hold and inactive, so the SELECTION COUNT follows the band. At any time press ↓ or → for a MANUAL step forward, or ↑ or ← to step back; or hold to keep the band moving. A step pauses the sweep; click RESUME to carry on automatically.
 

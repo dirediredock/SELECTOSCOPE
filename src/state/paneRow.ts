@@ -1,5 +1,5 @@
 import { createStore } from "./createStore";
-import { PANES, scrollOpeningAr } from "./panes";
+import { DEFAULT_LINEUP, scrollOpeningAr } from "./panes";
 import type { PaneType } from "./panes";
 import { windowRowMode } from "./rowMode";
 import type { RowMode } from "./rowMode";
@@ -35,7 +35,7 @@ export interface PaneRowState {
 }
 
 export const paneRowStore = createStore<PaneRowState>({
-  slots: PANES.map((p, i) => ({ slot: `s${i}`, type: p.id, ar: scrollOpeningAr(p.id) })),
+  slots: DEFAULT_LINEUP.map((type, i) => ({ slot: `s${i}`, type, ar: scrollOpeningAr(type) })),
   mode: windowRowMode(null),
   shares: null,
 });

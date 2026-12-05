@@ -12,7 +12,7 @@ import type { SlotId } from "../state/paneRow";
 import { PaneMenu } from "./PaneMenu";
 import { DownloadRail } from "./PaneMessage";
 import { usePaneSubtitle } from "./paneSubtitle";
-import { PlayGlyph, trayTip } from "./controls";
+import { trayTip } from "./controls";
 import { TEXT } from "../controlText";
 
 // The header's tip waits this long, twice a tray's. Why: a header is crossed
@@ -32,7 +32,8 @@ interface PaneProps {
 // One pane in its banner: an outer frame holding the header band,
 // the content in an inner rounded frame, and the footer band. The banner is
 // plain, or gray when focused: its controls fill the bottom strip (faintly
-// gray while the pointer crosses it on the way there). Beside the
+// gray while the pointer crosses it on the way there, and while its Auto
+// Sweep runs, unless focused). Beside the
 // title, a subtitle says what the strip has chosen (paneSubtitle.ts). While
 // this pane's sweep is active, the footer holds the sweep strip; Data's, which
 // never sweeps, stays empty, kept so every pane has the same frame.
@@ -52,12 +53,12 @@ export function Pane({ slot, type, ar, share, children }: PaneProps) {
   const menuOpen = useStore(interfaceStore, (s) => s.menuOpen === slot);
   // A drag selects; with Space held, it navigates.
   const grab = useStore(interfaceStore, (s) => s.spaceHeld);
-  const sweeping = useStore(sweepRunStore, (s) => (s.slot !== slot ? "off" : s.paused ? "paused" : "running"));
+  const sweeping = useStore(sweepRunStore, (s) => s.slot === slot && !s.paused);
   const subtitle = usePaneSubtitle(slot, type);
 
   return (
     <section
-      className={`pane${isFocused ? " is-focused" : ""}${isPassed ? " is-passed" : ""}${grab ? " is-grab" : ""}`}
+      className={`pane${isFocused ? " is-focused" : ""}${isPassed ? " is-passed" : ""}${sweeping ? " is-sweeping" : ""}${grab ? " is-grab" : ""}`}
       data-pane={type}
       data-slot={slot}
       data-list={list || undefined}
@@ -78,7 +79,6 @@ export function Pane({ slot, type, ar, share, children }: PaneProps) {
         data-tip-no-handoff=""
         data-tip-wide=""
       >
-        {sweeping !== "off" && <SweepMark running={sweeping === "running"} />}
         <div className="pane-heading">
           <button
             type="button"
@@ -88,7 +88,11 @@ export function Pane({ slot, type, ar, share, children }: PaneProps) {
           >
             {title}
           </button>
-          {subtitle && <span className="pane-subtitle">{subtitle}</span>}
+          {subtitle?.map((part, i) => (
+            <span key={i} className="pane-subtitle">
+              {part}
+            </span>
+          ))}
         </div>
         {!list && <ZoomPercent slot={slot} />}
         {type === "data" && <HelpButton />}
@@ -103,23 +107,12 @@ export function Pane({ slot, type, ar, share, children }: PaneProps) {
   );
 }
 
-// This pane's sweep is active, running or paused: a play glyph before the
-// title, so the pane that drives the band shows wherever the strip is. An
-// indicator only: it pulses while the sweep runs and holds still when paused.
-function SweepMark({ running }: { running: boolean }) {
-  return (
-    <span className={`pane-sweep${running ? " is-running" : ""}`} role="img" aria-label={TEXT.pane.sweepRunning}>
-      <PlayGlyph />
-    </span>
-  );
-}
-
 // This pane's sweep is active: the band as a segment Area % of the rail wide,
 // left to right whichever way it travels, running off the ends or wrapping
 // round them as the band does. It steps when the panes relight, so it never
 // shows a place they don't. The bottom strip follows the pointer, so this
 // keeps the pane that drives the band in view. It fades out holding its last
-// place. The play glyph names the state; a click anywhere on the footer band
+// place. The banner's gray names the running state; a click anywhere on the footer band
 // switches Wrap, while the sweep is active.
 function SweepStrip({ slot }: { slot: SlotId }) {
   const step = useStore(sweepRunStore, (s) => (s.slot === slot ? s.step : null));
@@ -130,7 +123,11 @@ function SweepStrip({ slot }: { slot: SlotId }) {
   const w = area / 100;
   const t = bandStart(last.current, w, wrap);
   const pct = (x: number) => `${x * 100}%`;
-  // The rail clips what lies past its ends.
+  // What of the band lies on the rail: cut at the rail's ends rather than
+  // clipped there, so each piece keeps its rounded ends and hairline.
+  const pieces: [number, number][] = wrap
+    ? [[t, Math.min(t + w, 1)], [0, t + w - 1]]
+    : [[Math.max(t, 0), Math.min(t + w, 1)]];
   return (
     <button
       type="button"
@@ -141,8 +138,9 @@ function SweepStrip({ slot }: { slot: SlotId }) {
       onClick={toggleSweepWrap}
     >
       <span className={`pane-sweep-strip${step !== null ? " is-active" : ""}`}>
-        <span className="pane-sweep-band" style={{ left: pct(t), width: pct(w) }} />
-        {wrap && t + w > 1 && <span className="pane-sweep-band" style={{ left: 0, width: pct(t + w - 1) }} />}
+        {pieces.map(([a, b], i) =>
+          b > a ? <span key={i} className="pane-sweep-band" style={{ left: pct(a), width: pct(b - a) }} /> : null,
+        )}
       </span>
     </button>
   );

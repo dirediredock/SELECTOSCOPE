@@ -1,11 +1,11 @@
-// The matrix's node orders, each sorting the nodes by one vector, and the
+// The matrix's two node orders, each sorting the nodes by one vector, and the
 // harmonics FD starts from.
 //
-//   harm1..3  the combinatorial Laplacian's (L = D - A) eigenvectors after
-//             the constant one, smoothest first (harm1 is the Fiedler vector)
-//   pc1..3    each node's score on the first principal components of the
-//             column-centred adjacency rows X, strongest first: the top
-//             eigenvectors of X Xᵀ
+//   harm1  Proximity: the combinatorial Laplacian's (L = D - A) first
+//          eigenvector after the constant one, the Fiedler vector. FD takes
+//          the first WAVES harmonics as its seeds; only the first orders.
+//   pc1    Similarity: each node's score on the first principal component
+//          of the column-centred adjacency rows X, the top eigenvector of X Xᵀ
 //
 // Each vector is oriented so the denser end comes first: the quarter of nodes
 // with the lowest values has the higher mean degree. Where the two ends
@@ -21,7 +21,13 @@
 // (linalg/ldl.ts), where L's smallest eigenvalues are far apart, unless the
 // factor would fill past FILL_BUDGET times the graph's size. Its start
 // vectors are seeded random values, averaged over twins (nodes with the same
-// neighbours, open or closed), so the solve can't tell twins apart either.
+// neighbours, open or closed) so the solve keeps twins equal whenever the
+// requested harmonics lie strictly below the smallest twin-antisymmetric
+// Laplacian eigenvalue; otherwise it falls back to unaveraged starts so
+// twin-antisymmetric harmonics (e.g. stars, K_{a,b}, K_n) are never skipped.
+// For PCA, open twins always satisfy X Xᵀ(e_u - e_v) = 0 so open-twin
+// averaging is exact, while closed twins satisfy X Xᵀ(e_u - e_v) = e_u - e_v
+// and are left unaveraged; the constant null vector is deflated.
 
 import { symmetricEigen } from "./linalg/dense";
 import { topEigenpairs } from "./linalg/lanczos";
@@ -32,14 +38,14 @@ import { SEED, rng } from "./randomize";
 export const WAVES = 3;
 export const DENSE_MAX = 400;
 export const ROUND = 10;
-// Shift-invert: σ well below any λ2 the tool's graphs reach, and the fill
-// the factorization may add, as a multiple of n + 2m.
+// Shift-invert: L + σI stays strictly SPD and order-preserving even if λ2 < σ
+// on very long chains, and FILL_BUDGET caps factorization fill as a multiple
+// of n + 2m.
 const SIGMA = 1e-6;
 const FILL_BUDGET = 40;
-// Plain Lanczos restarts from its best vector every RESTART steps, which
-// caps the cost of keeping its basis orthogonal.
+// Thick-restart Lanczos basis cap, which bounds reorthogonalization cost.
 const RESTART = 80;
-export const SERIATIONS = ["harm1", "harm2", "harm3", "pc1", "pc2", "pc3"] as const;
+export const SERIATIONS = ["harm1", "pc1"] as const;
 export type Seriation = (typeof SERIATIONS)[number];
 
 export function pinSign(v: Float64Array): Float64Array {
@@ -127,17 +133,57 @@ function averageOver(x: Float64Array, label: Int32Array) {
   });
 }
 
-function startVectors(g: Graph, salt: number) {
-  const open = twinClasses(g, false);
-  const closed = twinClasses(g, true);
+function rawStartVectors(g: Graph, salt: number) {
   return (run: number) => {
     const next = rng(SEED + 1000 * salt + run + 1);
     const x = new Float64Array(g.n);
     for (let v = 0; v < g.n; v++) x[v] = next() / 0x100000000 - 0.5;
-    averageOver(x, open);
-    averageOver(x, closed);
     return x;
   };
+}
+
+function startVectors(g: Graph, salt: number, classes: Int32Array[]) {
+  const raw = rawStartVectors(g, salt);
+  return (run: number) => {
+    const x = raw(run);
+    for (const c of classes) averageOver(x, c);
+    return x;
+  };
+}
+
+// Exact smallest eigenvalue of L on the twin-antisymmetric subspace S_sym⊥:
+// every open-twin pair of degree d has L(e_u - e_v) = d(e_u - e_v), and every
+// closed-twin pair of degree d has L(e_u - e_v) = (d + 1)(e_u - e_v).
+function minTwinLaplacianEigenvalue(g: Graph, open: Int32Array, closed: Int32Array): number {
+  let best = Infinity;
+  const check = (labels: Int32Array, shift: number) => {
+    const count = new Map<number, number>();
+    const deg = new Map<number, number>();
+    for (let v = 0; v < g.n; v++) {
+      const c = labels[v];
+      count.set(c, (count.get(c) ?? 0) + 1);
+      if (!deg.has(c)) deg.set(c, g.offsets[v + 1] - g.offsets[v]);
+    }
+    for (const [c, size] of count) {
+      if (size >= 2) best = Math.min(best, deg.get(c)! + shift);
+    }
+  };
+  check(open, 0);
+  check(closed, 1);
+  return best;
+}
+
+function laplacianRayleigh(g: Graph, x: Float64Array): number {
+  const { n, offsets, neighbours } = g;
+  let num = 0;
+  let den = 0;
+  for (let v = 0; v < n; v++) {
+    let lv = (offsets[v + 1] - offsets[v]) * x[v];
+    for (let i = offsets[v]; i < offsets[v + 1]; i++) lv -= x[neighbours[i]];
+    num += x[v] * lv;
+    den += x[v] * x[v];
+  }
+  return den > 0 ? num / den : Infinity;
 }
 
 function maxDegree(g: Graph) {
@@ -168,28 +214,48 @@ export function harmonicVectors(g: Graph, k = WAVES): Float64Array[] {
     return vectors.slice(1, 1 + want).map(orientBy(g));
   }
   const ones = new Float64Array(n).fill(1 / Math.sqrt(n));
+  const open = twinClasses(g, false);
+  const closed = twinClasses(g, true);
+  const twinMin = minTwinLaplacianEigenvalue(g, open, closed);
+  const twinStart = startVectors(g, 1, [open, closed]);
+  const unaveragedStart = rawStartVectors(g, 1);
+
   const factor = factorShiftedLaplacian(g, SIGMA, FILL_BUDGET * (n + 2 * g.m));
-  if (factor) {
-    const op = (x: Float64Array, out: Float64Array) => solve(factor, x, out);
-    const { vectors } = topEigenpairs(op, n, want, { deflate: [ones], start: startVectors(g, 1), scale: 0 });
-    return vectors.map(orientBy(g));
-  }
-  // Else: the smallest of L are the largest of c I - L, c past L's largest
-  // eigenvalue (at most twice the largest degree); the constant is deflated.
-  const c = 2 * maxDegree(g) + 1;
-  const op = (x: Float64Array, out: Float64Array) => {
-    for (let v = 0; v < n; v++) {
-      let s = (c - (offsets[v + 1] - offsets[v])) * x[v];
-      for (let i = offsets[v]; i < offsets[v + 1]; i++) s += x[neighbours[i]];
-      out[v] = s;
+  const solveWith = (start: (run: number) => Float64Array, fallbackStart?: (run: number, attempt: number) => Float64Array) => {
+    if (factor) {
+      const op = (x: Float64Array, out: Float64Array) => solve(factor, x, out);
+      return topEigenpairs(op, n, want, { deflate: [ones], start, fallbackStart, scale: 0 }).vectors;
     }
+    // Else: the smallest of L are the largest of c I - L, c past L's largest
+    // eigenvalue (at most twice the largest degree); the constant is deflated.
+    const c = 2 * maxDegree(g) + 1;
+    const op = (x: Float64Array, out: Float64Array) => {
+      for (let v = 0; v < n; v++) {
+        let s = (c - (offsets[v + 1] - offsets[v])) * x[v];
+        for (let i = offsets[v]; i < offsets[v + 1]; i++) s += x[neighbours[i]];
+        out[v] = s;
+      }
+    };
+    return topEigenpairs(op, n, want, {
+      deflate: [ones],
+      start,
+      fallbackStart,
+      scale: c,
+      residualScale: (theta) => Math.max(1e-6, Math.abs(c - theta)),
+      restart: RESTART,
+    }).vectors;
   };
-  const { vectors } = topEigenpairs(op, n, want, { deflate: [ones], start: startVectors(g, 1), scale: c, restart: RESTART });
+
+  let vectors = solveWith(twinStart, (r, a) => twinStart(r + 100 + a * 17));
+  const missedTwin =
+    vectors.length < want || (Number.isFinite(twinMin) && vectors.some((v) => laplacianRayleigh(g, v) >= twinMin - 1e-7));
+  if (missedTwin) vectors = solveWith(unaveragedStart);
   return vectors.map(orientBy(g));
 }
 
-// The first k principal component scores, as harmonicVectors.
-export function componentVectors(g: Graph, k = WAVES): Float64Array[] {
+// The first k principal component scores, as harmonicVectors. The matrix
+// orders by the first alone.
+export function componentVectors(g: Graph, k = 1): Float64Array[] {
   const { n, offsets, neighbours } = g;
   const want = Math.min(k, n);
   const mu = new Float64Array(n);
@@ -219,14 +285,23 @@ export function componentVectors(g: Graph, k = WAVES): Float64Array[] {
       out[v] = s - mw;
     }
   };
-  const top = maxDegree(g);
-  const { vectors } = topEigenpairs(op, n, want, { start: startVectors(g, 2), scale: top * top + 1, restart: RESTART });
+  const ones = new Float64Array(n).fill(1 / Math.sqrt(n));
+  const open = twinClasses(g, false);
+  const openStart = startVectors(g, 2, [open]);
+  const { vectors } = topEigenpairs(op, n, want, {
+    deflate: [ones],
+    start: openStart,
+    fallbackStart: (r, a) => openStart(r + 100 + a * 17),
+    scale: 1,
+    restart: RESTART,
+  });
   return vectors.map(orientBy(g));
 }
 
+// The orders from the first harmonic and the first component, where given.
 export function seriate(harm: Float64Array[], comp: Float64Array[]): Partial<Record<Seriation, Uint32Array>> {
   const out: Partial<Record<Seriation, Uint32Array>> = {};
-  harm.forEach((v, i) => (out[`harm${i + 1}` as Seriation] = byValue(rounded(v))));
-  comp.forEach((v, i) => (out[`pc${i + 1}` as Seriation] = byValue(rounded(v))));
+  if (harm[0]) out.harm1 = byValue(rounded(harm[0]));
+  if (comp[0]) out.pc1 = byValue(rounded(comp[0]));
   return out;
 }

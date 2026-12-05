@@ -82,7 +82,6 @@ export const TEXT = {
 
   // Every pane's banner and header menu.
   pane: {
-    sweepRunning: "Auto Sweep active",
     // The header, a tray of its own: the title's menu, then the zoom percent's fit or Data's ?.
     menuTip: tip(HEADER, "TITLE"),
     fitTip: tip(HEADER, "ZOOM %"),
@@ -108,16 +107,9 @@ export const TEXT = {
     tip: tip(STRIP, "ZOOM"),
   },
 
-  // The bottom strip's Auto Sweep and Sweep controls sections.
+  // The bottom strip's Auto Sweep section.
   sweep: {
-    // Auto Sweep, by sweep state: idle, running, paused.
-    runTip: tip(STRIP, "AUTO SWEEP, IDLE"),
-    stopTip: tip(STRIP, "AUTO SWEEP, RUNNING"),
-    resumeTip: tip(STRIP, "AUTO SWEEP, PAUSED"),
-    controlsTip: tip(STRIP, "SWEEP CONTROLS"),
-    // Labels' strip has no Vertical.
-    controlsLabelsTip: tip(STRIP, "SWEEP CONTROLS, LABELS PANE"),
-    idleTip: tip(STRIP, "SWEEP CONTROLS, IDLE"),
+    tip: tip(STRIP, "AUTO SWEEP"),
     stepForward: "Forwards step",
     stepBack: "Backwards step",
     // The footer strip under the sweeping pane.

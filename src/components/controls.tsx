@@ -8,8 +8,8 @@ import { TEXT } from "../controlText";
 
 // One labelled group of controls, like the top strip's Selection set, on its own
 // tray. The caps label names the group, so a bare "Run" or "Retry" is read in
-// its context. A live tray is white: the Selection set, the Selection count
-// and Auto Sweep. A tray's tip (docs/tooltips_ui.txt, where a tray may have
+// its context. A live tray is white: the Selection set and the Selection
+// count. A tray's tip (docs/tooltips_ui.txt, where a tray may have
 // none) covers the whole tray, and the controls inside have none (but a file
 // pill's report). Why: one target per question, large enough to rest on.
 export function Section(props: { label: string; tip?: string; live?: boolean; idle?: boolean; children: ReactNode }) {
@@ -136,9 +136,13 @@ export function Action(props: {
 // an emoji.
 
 // Play and Stop stand at cap height, so they sit on the text's line and match
-// each other optically. The stroke rounds the triangle's corners.
+// each other optically; --glyph-scale (styles.css) enlarges both together.
+// The stroke rounds the triangle's corners.
+const glyphSize = (w: number, h: number) =>
+  ({ width: `calc(${w}em * var(--glyph-scale, 1))`, height: `calc(${h}em * var(--glyph-scale, 1))`, display: "block" }) as const;
+
 export const PlayGlyph = () => (
-  <svg className="glyph" viewBox="0 0 9 10" aria-hidden="true" style={{ width: "0.64em", height: "0.71em", display: "block" }}>
+  <svg className="glyph" viewBox="0 0 9 10" aria-hidden="true" style={glyphSize(0.64, 0.71)}>
     <path d="M1 1 8 5 1 9Z" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
   </svg>
 );
@@ -168,7 +172,7 @@ const RightGlyph = () => (
 );
 
 export const StopGlyph = () => (
-  <svg className="glyph" viewBox="0 0 10 10" aria-hidden="true" style={{ width: "0.71em", height: "0.71em", display: "block" }}>
+  <svg className="glyph" viewBox="0 0 10 10" aria-hidden="true" style={glyphSize(0.71, 0.71)}>
     <rect x="1.2" y="1.2" width="7.6" height="7.6" rx="1.2" fill="currentColor" />
   </svg>
 );
@@ -187,11 +191,12 @@ export function Transport(props: {
   running: boolean;
   onClick: () => void;
   disabled?: boolean;
+  sweep?: boolean; // Auto Sweep's: larger glyphs, styled as Help's ?
 }) {
   return (
     <button
       type="button"
-      className={`action transport control-text${props.running ? " is-running" : ""}`}
+      className={`action transport control-text${props.running ? " is-running" : ""}${props.sweep ? " is-sweep" : ""}`}
       onClick={props.onClick}
       disabled={props.disabled}
     >
