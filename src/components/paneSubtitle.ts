@@ -21,8 +21,8 @@ import { useStore } from "../state/createStore";
 // in the strip's own words, so every header says what it shows even when
 // another pane holds the strip. A readout only. A setting at its default that
 // changes little (Shells' singletons apart, Spacing 0) adds nothing; the
-// matrix names its form either way. Shells, Hops and NodeLink lead with what
-// they are about: the measure each lays out, or the dataset on screen. A
+// matrix names its form either way. Shells and Hops lead with the measure each
+// lays out; NodeLink follows its dimensions with the dataset on screen. A
 // hyphen sets each part apart, and where the header runs short the last part
 // hides first, then the one before, the title never.
 
@@ -31,13 +31,15 @@ const HOPS_LEAD = "Eccentricity";
 
 const SEP = " - ";
 
-// The lead, then the readout's parts, each after the first carrying its
-// hyphen, so a part hides with its own. The lead is whole, as a dataset's
-// title may hold a hyphen of its own; the readouts' words never do.
-export const subtitleParts = (lead: string | null, readout: string) => {
+// The lead, the readout's parts, then the tail, each after the first carrying
+// its hyphen, so a part hides with its own. Lead and tail stay whole, as a
+// dataset's title may hold a hyphen of its own; the readouts' words never do.
+export const subtitleParts = (lead: string | null, readout: string, tail: string | null = null) => {
   const parts = readout.split(SEP);
-  return [...(lead ? [lead] : []), ...parts].map((p, i) => (i ? SEP + p : p));
+  return [...(lead ? [lead] : []), ...parts, ...(tail ? [tail] : [])].map((p, i) => (i ? SEP + p : p));
 };
+
+export const quoteTitle = (title: string | null | undefined) => (title ? `'${title}'` : null);
 
 const labelOf = <T extends { id: string; label: string }>(options: readonly T[], id: string) =>
   options.find((o) => o.id === id)!.label;
@@ -117,9 +119,9 @@ function stagesOf(type: PaneType, slot: SlotId): Stage[] {
   }
 }
 
-// What the strip has chosen, after the pane's lead, or, while the stage the
-// pane draws from runs, that stage's name alone. NodeLink's lead is the
-// dataset's title, none until a graph is on screen.
+// What the strip has chosen, beside the pane's lead or tail, or, while the
+// stage the pane draws from runs, that stage's name alone. NodeLink follows
+// its dimensions with the dataset's title, none until a graph is on screen.
 export function usePaneSubtitle(slot: SlotId, type: PaneType): string[] | null {
   const store = STORES[type];
   const chosen = useSyncExternalStore(store ? store.subscribe : never, () => paneSubtitle(type, slot));
@@ -128,9 +130,8 @@ export function usePaneSubtitle(slot: SlotId, type: PaneType): string[] | null {
     const stage = s.graph && stages ? waitStage(s, stages.split(",") as Stage[]) : null;
     return stage && s.stages[stage].status === "running" ? STAGE_NAMES[stage] : null;
   });
-  const lead = useStore(datasetStore, (s) =>
-    type === "shells" ? SHELLS_LEAD : type === "hops" ? HOPS_LEAD : type === "nodelink" ? (s.graph?.title ?? null) : null,
-  );
+  const lead = type === "shells" ? SHELLS_LEAD : type === "hops" ? HOPS_LEAD : null;
+  const tail = useStore(datasetStore, (s) => (type === "nodelink" ? quoteTitle(s.graph?.title) : null));
   if (waiting) return [waiting];
-  return chosen === null ? null : subtitleParts(lead, chosen);
+  return chosen === null ? null : subtitleParts(lead, chosen, tail);
 }

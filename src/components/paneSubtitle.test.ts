@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hopsSubtitle, shellsSubtitle, labelsSubtitle, matrixSubtitle, nodelinkSubtitle, paneSubtitle, subtitleParts } from "./paneSubtitle";
+import { hopsSubtitle, shellsSubtitle, labelsSubtitle, matrixSubtitle, nodelinkSubtitle, paneSubtitle, quoteTitle, subtitleParts } from "./paneSubtitle";
 
 describe("pane subtitles", () => {
   it("names the Labels sort", () => {
@@ -35,12 +35,16 @@ describe("pane subtitles", () => {
     expect(hopsSubtitle({ measure: "skew" })).toBe("Skew");
   });
 
-  it("splits the lead and readout into parts, each after the first with its hyphen", () => {
+  it("splits the lead, readout, and tail into parts, each after the first with its hyphen", () => {
     expect(subtitleParts("Density", "Size (Grouped)")).toEqual(["Density", " - Size (Grouped)"]);
-    expect(subtitleParts("Les Misérables", "2D (Interactive)")).toEqual(["Les Misérables", " - 2D (Interactive)"]);
-    expect(subtitleParts("A - B", "2D")).toEqual(["A - B", " - 2D"]);
+    expect(subtitleParts(null, "2D (Interactive)", quoteTitle("Les Misérables"))).toEqual([
+      "2D (Interactive)",
+      " - 'Les Misérables'",
+    ]);
+    expect(subtitleParts(null, "2D", quoteTitle("A - B"))).toEqual(["2D", " - 'A - B'"]);
     expect(subtitleParts(null, "Proximity - Diamond")).toEqual(["Proximity", " - Diamond"]);
-    expect(subtitleParts("", "2D")).toEqual(["2D"]);
+    expect(subtitleParts(null, "2D", quoteTitle(""))).toEqual(["2D"]);
+    expect(subtitleParts(null, "2D", quoteTitle(null))).toEqual(["2D"]);
   });
 
   it("gives Data none", () => {

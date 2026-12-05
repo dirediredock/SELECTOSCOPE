@@ -62,7 +62,6 @@
      failed stage, a failed download. The one UI state allowed to use it. */
   --refused: var(--hover);
 
-
   /* Unselected marks: neutral ink, identical whether or not a selection exists. */
   --mark-node: #2f3540;
   --mark-edge: rgba(14, 18, 28, 0.28);
@@ -132,7 +131,8 @@
   --fs-control: 1.0417rem; /* 12.5px */
   --fs-body: 0.875rem;
   --fs-title: 0.9375rem;
-  --fs-pane-title: 0.95rem;
+  --fs-pane-title: 1.1rem;
+  --fs-pane-meta: 0.95rem;
 
   --gap-control: 0.6rem;
   --gap-strip: 1.5rem;
@@ -634,9 +634,9 @@ textarea {
 
 .strip-label {
   justify-self: start;
-  color: var(--text);
-  font-size: 1.0417rem; /* 12.5px */
-  font-weight: 600;
+  color: var(--text-strong);
+  font-size: 1.2rem; /* 14.4px */
+  font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1813,7 +1813,7 @@ textarea {
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   row-gap: 1rem;
   height: calc(var(--fs-pane-title) + 0.5rem + 2 * 0.1333rem);
   margin: -0.1333rem;
@@ -1825,15 +1825,15 @@ textarea {
    band toggles the menu. A title too long for a narrow pane ends in an ellipsis; the percent never does. */
 .pane-title {
   min-width: 0;
-  overflow: hidden;
+  overflow: clip;
   text-overflow: ellipsis;
   padding: 0.25rem 0.5rem;
   background: transparent;
   border: 0;
-  color: var(--pane-title);
+  color: var(--text);
   font: inherit;
   font-size: var(--fs-pane-title);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1853,22 +1853,20 @@ textarea {
   outline: var(--focus-ring);
 }
 
-/* What the pane is about and what its strip has chosen: the title's size, a
-   step softer, set apart by its regular weight and sentence case. It follows the
-   title's colour, hover included, and a click on it toggles the menu as the
-   rest of the band does. It sits centred on the title, nudged up so its
-   lowercase reads level with the caps. */
+/* What the pane is about and what its strip has chosen: smaller and softer
+   than the title, set apart by its regular weight and sentence case, sharing
+   the title's baseline. It follows the header's hover and focus ink, and a
+   click on it toggles the menu as the rest of the band does. */
 .pane-subtitle {
   flex: none;
   margin-left: 0.1rem;
   color: var(--pane-title);
-  font-size: var(--fs-pane-title);
+  font-size: var(--fs-pane-meta);
   font-weight: 400;
   line-height: 1;
   /* pre, not nowrap: a later part's leading space would drop at its line's start. */
   white-space: pre;
   opacity: 0.8;
-  transform: translateY(-0.08em);
 }
 
 .pane-subtitle + .pane-subtitle {
@@ -1883,8 +1881,8 @@ textarea {
   color: #fff;
 }
 
-/* The zoom percent at the header's right end, at the title's size but regular
-   weight, so it reads as a readout rather than a second title. A click fits all. */
+/* The zoom percent at the header's right end, at the subtitle's size and
+   regular weight, so it reads as a readout rather than a second title. A click fits all. */
 .pane-zoom {
   flex: none;
   padding: 0.25rem 0.5rem;
@@ -1892,7 +1890,7 @@ textarea {
   border: 0;
   color: var(--pane-title);
   font: inherit;
-  font-size: var(--fs-pane-title);
+  font-size: var(--fs-pane-meta);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   line-height: 1;
