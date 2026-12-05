@@ -128,7 +128,7 @@ SKEW is a measure of how much of the polyline shape exists before or after the m
 
 AUTO SWEEP
 
-Click RUN in the bottom control strip to automatically sweep a selection area across the extent of the focused pane. By default the scan runs from the top of the pane to the bottom. Turn off VERTICAL to sweep left to right. The AREA setting sets how much of the pane the band covers, while SPEED sets how fast the band travels. The band highlights what a drawn area would take with the current SELECTION SET mode. The animated thin strip in the pane footer reports the progress of the sweep; click to toggle wrap around behavior that restarts as it leaves the end, rather than restarting after a full sweep.
+Click RUN in the bottom control strip to automatically sweep a selection area across the extent of the focused pane. By default the scan runs from the top of the pane to the bottom. Pick HORIZONTAL to sweep left to right. The AREA setting sets how much of the pane the band covers, while SPEED sets how fast the band travels. The band highlights what a drawn area would take with the current SELECTION SET mode. The animated thin strip in the pane footer reports the progress of the sweep; click to toggle wrap around behavior that restarts as it leaves the end, rather than restarting after a full sweep.
 
 While a sweep is active, BRUSH and EXTEND SET are on hold and inactive, so the SELECTION COUNT follows the band. At any time press ↓ or → for a MANUAL step forward, or ↑ or ← to step back; or hold to keep the band moving. A step pauses the sweep; click RESUME to carry on automatically.
 

@@ -13,7 +13,7 @@ import { sweepSettingsStore } from "./sweepSettings";
 // 60 steps a pass (4 s at 100% speed), and the items inside it light up in
 // every pane. Each pane type
 // has two axes, given by the pane itself (registerSweepAxis): top to bottom,
-// or left to right (sideways) while the strip's Vertical switch is off. The matrix's two are its edge points
+// or left to right (sideways) while the strip's direction is Horizontal. The matrix's two are its edge points
 // down the diagonal and its rows and columns; Labels has its rows alone.
 // A sweep is a temporary selection of its own: while it is active, panes show
 // only the swept sets (shownSets), and the node and edge sets stay untouched

@@ -78,6 +78,13 @@ export const CENSUS_MEASURES = [
   { id: "skew", label: "Skew" },
 ] as const;
 
+// Auto Sweep's two directions: top to bottom (in the matrix, down its
+// diagonal) or left to right. Labels' rows run one way, so it offers none.
+export const SWEEP_DIRECTIONS = [
+  { id: "vertical", label: "Vertical" },
+  { id: "horizontal", label: "Horizontal" },
+] as const;
+
 // UPLOAD YOUR DATA's two ways in: a dataset built from CSV files, or a build
 // file saved by Export, opened as it is.
 export const UPLOADS = [

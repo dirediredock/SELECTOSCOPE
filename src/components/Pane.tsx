@@ -130,7 +130,11 @@ function SweepStrip({ slot }: { slot: SlotId }) {
   const w = area / 100;
   const t = bandStart(last.current, w, wrap);
   const pct = (x: number) => `${x * 100}%`;
-  // The rail clips what lies past its ends.
+  // What of the band lies on the rail: cut at the rail's ends rather than
+  // clipped there, so each piece keeps its rounded ends and hairline.
+  const pieces: [number, number][] = wrap
+    ? [[t, Math.min(t + w, 1)], [0, t + w - 1]]
+    : [[Math.max(t, 0), Math.min(t + w, 1)]];
   return (
     <button
       type="button"
@@ -141,8 +145,9 @@ function SweepStrip({ slot }: { slot: SlotId }) {
       onClick={toggleSweepWrap}
     >
       <span className={`pane-sweep-strip${step !== null ? " is-active" : ""}`}>
-        <span className="pane-sweep-band" style={{ left: pct(t), width: pct(w) }} />
-        {wrap && t + w > 1 && <span className="pane-sweep-band" style={{ left: 0, width: pct(t + w - 1) }} />}
+        {pieces.map(([a, b], i) =>
+          b > a ? <span key={i} className="pane-sweep-band" style={{ left: pct(a), width: pct(b - a) }} /> : null,
+        )}
       </span>
     </button>
   );

@@ -133,7 +133,7 @@ export function TopBar() {
   const shrink = canShrink(sets);
   const hops = hopCount(sets);
   // While a sweep is active the panes show its band, not the sets, so the
-  // Brush and Extend set trays fade whole, as idle Sweep controls do.
+  // Brush and Extend set trays fade whole.
   const sweeping = useStore(sweepRunStore, (s) => s.slot !== null);
   return (
     <header className="topbar">

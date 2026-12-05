@@ -62,6 +62,10 @@
      failed stage, a failed download. The one UI state allowed to use it. */
   --refused: var(--hover);
 
+  /* Auto Sweep's own red, nearer pure red than hover's crimson: Run's word,
+     Stop's fill, the active tray's ring and the band under the pane. */
+  --sweep: #ee0000;
+
   /* Unselected marks: neutral ink, identical whether or not a selection exists. */
   --mark-node: #2f3540;
   --mark-edge: rgba(14, 18, 28, 0.28);
@@ -114,8 +118,8 @@
   --pick-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
   --unpicked-text: var(--text);
   --run-bg: var(--panel);
-  --run-ring:
-    0 0 0 1px rgba(14, 18, 28, 0.35), 0 1px 2px rgba(14, 18, 28, 0.08);
+  --run-edge: 0 0 0 1px rgba(14, 18, 28, 0.35);
+  --run-ring: var(--run-edge), 0 1px 2px rgba(14, 18, 28, 0.08);
   --gauge-track: var(--panel-3);
   --thumb: #ffffff;
   --thumb-shadow:
@@ -175,6 +179,7 @@
   --hover: #ed0046;
 
   --refused: var(--hover);
+  --sweep: #ff1f1f;
 
   --mark-node: #c4ccd9;
   --mark-edge: rgba(255, 255, 255, 0.22);
@@ -199,7 +204,8 @@
   --pick-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
   --unpicked-text: var(--text);
   --run-bg: #232a36;
-  --run-ring: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --run-edge: 0 0 0 1px rgba(255, 255, 255, 0.2);
+  --run-ring: var(--run-edge), 0 1px 2px rgba(0, 0, 0, 0.5);
 
   /* The panel is darker than the track here, so the thumb takes a lighter step. */
   --thumb: #232a36;
@@ -585,8 +591,8 @@ textarea {
   white-space: nowrap;
 }
 
-/* A live tray: white, for the Selection set, the Selection count and Auto
-   Sweep's Run. Its tracks flip back to recessed, so they read on white. */
+/* A live tray: white, for the Selection set and the Selection count. Its
+   tracks flip back to recessed, so they read on white. */
 .control.is-live {
   background: var(--tray-live);
   box-shadow: var(--tray-live-shadow);
@@ -595,6 +601,11 @@ textarea {
 .control.is-live .track {
   background: var(--panel-2);
   box-shadow: inset 0 0 0 1px var(--edge-hair);
+}
+
+/* An on tray: Auto Sweep while a sweep is active, ringed in its red. */
+.control.is-on {
+  box-shadow: 0 0 0 0.125rem var(--sweep); /* 1.5px */
 }
 
 /* An idle tray: its label, fill, ring and controls fade together, so the
@@ -916,6 +927,30 @@ textarea {
   display: inline-grid;
 }
 
+/* Auto Sweep's transport: larger glyphs, Run's word and glyph in the sweep's
+   red, and Stop filled with it (a build's Stop keeps the slate fill). Flat:
+   Run and Resume keep their outline without the drop shadow, and Stop has no
+   pressed-in shadow. */
+.transport.is-sweep {
+  --glyph-scale: 1.35;
+}
+
+.transport.is-sweep:not(:disabled) {
+  box-shadow: var(--run-edge);
+}
+
+.transport.is-sweep[data-state="idle"]:not(:disabled) {
+  color: var(--sweep);
+}
+
+.transport.is-sweep.is-running,
+.transport.is-sweep.is-running:hover:not(:disabled),
+.transport.is-sweep.is-running:active:not(:disabled) {
+  background: var(--sweep);
+  box-shadow: none;
+  color: #fff;
+}
+
 .transport > span {
   grid-area: 1 / 1;
   display: inline-flex;
@@ -997,7 +1032,7 @@ textarea {
   cursor: pointer;
 }
 
-/* The hold stepper (Sweep controls' Arrow): ▼ and ▲ about a plain word with no
+/* The hold stepper (Auto Sweep's Manual): ▼ and ▲ about a plain word with no
    click. Disabled, it dims in place, as a slider does. */
 .stepper-word {
   padding: 0 0.2rem;
@@ -1112,7 +1147,8 @@ textarea {
 }
 
 /* The veil: one even 30% opacity over the idle part of a partly idle tray
-   (NodeLink's layouts while Interactive is on), the rest at full strength. A wholly idle tray fades whole instead (.control.is-idle). Under
+   (NodeLink's layouts while Interactive is on, Auto Sweep's settings while
+   no sweep is active), the rest at full strength. A wholly idle tray fades whole instead (.control.is-idle). Under
    either, each control stays disabled but is drawn as when live, so the fade
    is the only dimming. */
 .veil {
@@ -1542,13 +1578,12 @@ textarea {
   outline-offset: calc(-1 * var(--focus-offset));
 }
 
-/* The sweep strip: on the sweeping pane alone, the band on a faint rail, in
-   the title's colour. It steps with the band, so only its fade moves. */
+/* The sweep strip: on the sweeping pane alone, the band in the sweep's red
+   on a faint rail in the title's colour. It steps with the band, so only its fade moves. */
 .pane-sweep-strip {
   position: relative;
   flex: 1;
-  height: 0.1667rem; /* 2px */
-  overflow: hidden;
+  height: 0.25rem; /* 3px */
   color: var(--pane-title);
   background: color-mix(in srgb, currentColor 22%, transparent);
   border-radius: var(--radius-pill);
@@ -1560,9 +1595,9 @@ textarea {
   opacity: 1;
 }
 
-/* Hovered, the rail thickens, so the band reads as something to click. */
-.pane-sweep-hit:enabled:hover .pane-sweep-strip {
-  height: 0.3333rem; /* 4px */
+/* Hovered, the band turns white, so it reads as something to click. */
+.pane-sweep-hit:enabled:hover .pane-sweep-band {
+  background: #fff;
 }
 
 .pane.is-focused .pane-sweep-strip {
@@ -1573,8 +1608,9 @@ textarea {
   position: absolute;
   top: 0;
   bottom: 0;
-  background: currentColor;
+  background: var(--sweep);
   border-radius: inherit;
+  box-shadow: 0 0 0 var(--edge-w) #fff; /* a white hairline round the band */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1989,6 +2025,13 @@ textarea {
   grid-template-columns: minmax(0, 1fr);
   height: 2.1667rem; /* 26px */
   cursor: pointer;
+}
+
+/* The type names, set as pane titles are everywhere: caps, bold, tracked. */
+.list-row.is-menu .list-text {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .list-row.is-menu:hover::before,

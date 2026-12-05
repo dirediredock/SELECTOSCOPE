@@ -38,6 +38,7 @@ import {
   ORDERINGS,
   SELECT_MODES,
   SERIATIONS,
+  SWEEP_DIRECTIONS,
   TOOLS,
   UPLOADS,
 } from "../../controlOptions";
@@ -682,7 +683,7 @@ export function HelpPane() {
           <p>
             Click RUN in the bottom control strip to automatically sweep a
             selection area across the extent of the focused pane. By default the
-            scan runs from the top of the pane to the bottom. Turn off VERTICAL
+            scan runs from the top of the pane to the bottom. Pick HORIZONTAL
             to sweep left to right. The AREA setting sets how much of the pane
             the band covers, while SPEED sets how fast the band travels. The
             band highlights what a drawn area would take with the current
@@ -697,17 +698,24 @@ export function HelpPane() {
               state="idle"
               running={false}
               onClick={none}
+              sweep
             />
             <Transport
               cells={RUN_CELLS}
               state="running"
               running
               onClick={none}
+              sweep
             />
           </Replica>
           <SweepBand />
           <Replica>
-            <Switch label="Vertical" on onToggle={none} />
+            <Choice
+              label="Sweep direction"
+              options={SWEEP_DIRECTIONS}
+              value="vertical"
+              onPick={none}
+            />
           </Replica>
           <Replica>
             <Slider
@@ -738,6 +746,7 @@ export function HelpPane() {
               state="paused"
               running={false}
               onClick={none}
+              sweep
             />
             <HoldStepper
               label="Manual"
