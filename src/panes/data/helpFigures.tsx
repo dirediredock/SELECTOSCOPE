@@ -61,7 +61,7 @@ const poly = (pts: readonly (readonly number[])[]) => pts.map((p) => p.join(",")
 // across the frames' edges.
 export function InterfaceMap() {
   const W = 260;
-  const widths = [30, 30, 70, 37, 36, 34];
+  const widths = [36, 95, 21, 21, 32, 32];
   const xs = widths.map((_, i) => 4 + widths.slice(0, i).reduce((a, b) => a + b + 3, 0));
   const top = 26;
   const h = 70;

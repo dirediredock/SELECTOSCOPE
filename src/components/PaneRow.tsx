@@ -3,7 +3,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from
 import { useStore } from "../state/createStore";
 import { paneRowStore, setShares } from "../state/paneRow";
 import type { SlotId } from "../state/paneRow";
-import { DEFAULT_LINEUP, FIT_OPENING_AR, paneInfo, scrollOpeningAr } from "../state/panes";
+import { FIT_OPENING_AR, paneInfo, scrollOpeningAr } from "../state/panes";
 import type { PaneType } from "../state/panes";
 import { Pane } from "./Pane";
 import { NodeLinkPane } from "../panes/nodelink/NodeLinkPane";
@@ -90,9 +90,9 @@ export function PaneRow() {
   const slots = useStore(paneRowStore, (s) => s.slots);
   const fit = useStore(paneRowStore, (s) => s.mode === "fit");
   const saved = useStore(paneRowStore, (s) => s.shares);
-  // Fit's opening proportions come from the default line-up, never from the
-  // Scroll ratios.
-  const shares = saved ? slots.map((x) => saved[x.slot]) : sharesFromRatios(DEFAULT_LINEUP.map((t) => paneInfo(t).ar));
+  // Fit's opening proportions come from each slot's default ratio, never from
+  // its Scroll ratio.
+  const shares = saved ? slots.map((x) => saved[x.slot]) : sharesFromRatios(slots.map((x) => paneInfo(x.type).ar));
 
   // Fit opens with Labels, where the line-up has it (the default one doesn't),
   // at its narrowest, as its Minimum tile sets it: the list reads at that

@@ -102,7 +102,7 @@
   --strip-top-trim: 0.5rem; /* 6px */
   /* Controls: each strip section is a gray tray; on it a track is raised and
      the chosen option pressed in, slate. A live tray (Selection set, Selection
-     count, Auto Sweep) is white, and its tracks recessed. */
+     count) is white, and its tracks recessed. */
   --tray: #dadde3;
   --tray-ring: 0 0 0 1px var(--edge);
   --tray-live: var(--panel);
@@ -115,8 +115,8 @@
   --pick-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
   --unpicked-text: var(--text);
   --run-bg: var(--panel);
-  --run-edge: 0 0 0 1px rgba(14, 18, 28, 0.35);
-  --run-ring: var(--run-edge), 0 1px 2px rgba(14, 18, 28, 0.08);
+  --run-ring:
+    0 0 0 1px rgba(14, 18, 28, 0.35), 0 1px 2px rgba(14, 18, 28, 0.08);
   --gauge-track: var(--panel-3);
   --thumb: #ffffff;
   --thumb-shadow:
@@ -200,8 +200,7 @@
   --pick-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
   --unpicked-text: var(--text);
   --run-bg: #232a36;
-  --run-edge: 0 0 0 1px rgba(255, 255, 255, 0.2);
-  --run-ring: var(--run-edge), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --run-ring: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.5);
 
   /* The panel is darker than the track here, so the thumb takes a lighter step. */
   --thumb: #232a36;
@@ -915,6 +914,41 @@ textarea {
   display: inline-grid;
 }
 
+.transport > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.transport > .is-hidden {
+  visibility: hidden;
+}
+
+/* Idle or paused, a raised white button; running, pressed-in slate, as a
+   chosen option is. Disabled (Built), an Action's faint outline. */
+.transport:not(:disabled) {
+  background: var(--run-bg);
+  border-color: transparent;
+  box-shadow: var(--run-ring);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.transport:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+
+.transport.is-running,
+.transport.is-running:hover:not(:disabled),
+.transport.is-running:active:not(:disabled) {
+  background: var(--pick);
+  border-color: transparent;
+  box-shadow: var(--pick-shadow);
+  color: var(--pick-text);
+}
+
 /* Auto Sweep's transport: larger glyphs, styled as Help's ?. Idle or paused,
    a raised track; running, a pressed-in slate thumb fills it with a 2px gap
    all round (the ? keeps 3px). The thumb fades in and out. */
@@ -966,41 +1000,6 @@ textarea {
   .transport.is-sweep::before {
     transition: none;
   }
-}
-
-.transport > span {
-  grid-area: 1 / 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-}
-
-.transport > .is-hidden {
-  visibility: hidden;
-}
-
-/* Idle or paused, a raised white button; running, pressed-in slate, as a
-   chosen option is. Disabled (Built), an Action's faint outline. */
-.transport:not(:disabled) {
-  background: var(--run-bg);
-  border-color: transparent;
-  box-shadow: var(--run-ring);
-  color: var(--text-strong);
-  font-weight: 600;
-}
-
-.transport:hover:not(:disabled) {
-  background: var(--panel-2);
-}
-
-.transport.is-running,
-.transport.is-running:hover:not(:disabled),
-.transport.is-running:active:not(:disabled) {
-  background: var(--pick);
-  border-color: transparent;
-  box-shadow: var(--pick-shadow);
-  color: var(--pick-text);
 }
 
 /* Stepper: − and + as round buttons about a readout that is plain text. */

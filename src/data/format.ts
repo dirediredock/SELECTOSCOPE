@@ -41,8 +41,9 @@ export interface BuildJson {
   hopcensus: { ecc: number[]; stubs: number[] };
 }
 // Older format-1 builds also carry `centrality`, the Shells orders'
-// `crossings`, and `seed`, `has_labels` and `report` in meta. Nothing reads
-// them, so fromJson skips them and those files still open.
+// `crossings`, retired matrix seriations (`harm2`, `harm3`, `pc2`, `pc3`),
+// and `seed`, `has_labels` and `report` in meta. Nothing reads them, so
+// fromJson skips them and those files still open.
 
 type LayoutKey = "fd_2d" | "fd_3d" | "bespoke_2d" | "bespoke_3d";
 

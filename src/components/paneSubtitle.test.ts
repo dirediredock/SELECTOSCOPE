@@ -4,9 +4,11 @@ import { hopsSubtitle, shellsSubtitle, labelsSubtitle, matrixSubtitle, nodelinkS
 describe("pane subtitles", () => {
   it("names the Labels sort", () => {
     expect(labelsSubtitle({ sort: "degree", reverse: false })).toBe("Degree");
-    expect(labelsSubtitle({ sort: "degree", reverse: true })).toBe("Degree, reversed");
+    expect(labelsSubtitle({ sort: "degree", reverse: true })).toBe("Degree (Reversed)");
     expect(labelsSubtitle({ sort: "onion", reverse: false })).toBe("Onion");
+    expect(labelsSubtitle({ sort: "onion", reverse: true })).toBe("Onion (Reversed)");
     expect(labelsSubtitle({ sort: "alpha", reverse: false })).toBe("Labels (A–Z)");
+    expect(labelsSubtitle({ sort: "alpha", reverse: true })).toBe("Labels (Z–A)");
   });
 
   it("names the NodeLink layout's dimensions, Interactive's included", () => {

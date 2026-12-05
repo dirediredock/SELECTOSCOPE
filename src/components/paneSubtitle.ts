@@ -44,8 +44,10 @@ const labelOf = <T extends { id: string; label: string }>(options: readonly T[],
 
 // The sort's name, and whether it runs backwards: short, so it fits Labels at
 // its Minimum.
-export const labelsSubtitle = ({ sort, reverse }: LabelsSettings) =>
-  labelOf(LABEL_SORTS, sort) + (reverse ? ", reversed" : "");
+export const labelsSubtitle = ({ sort, reverse }: LabelsSettings) => {
+  if (sort === "alpha" && reverse) return "Labels (Z–A)";
+  return labelOf(LABEL_SORTS, sort) + (reverse ? " (Reversed)" : "");
+};
 
 // The layout's dimensions alone, its source untold (2D or 3D, force-directed
 // or Bespoke); Interactive, a 2D simulation from whichever layout it started.

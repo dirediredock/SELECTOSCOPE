@@ -209,14 +209,15 @@ export function HelpPane() {
             </li>
             <li>
               Run AUTO SWEEP at the bottom control strip to scan an animated
-              selection band area across the vertical span of the pane, then
-              watch the selection across every other pane.
+              selection band across the pane, then watch the selection across
+              every other pane.
               <Replica>
                 <Transport
                   cells={RUN_CELLS}
                   state="idle"
                   running={false}
                   onClick={none}
+                  sweep
                 />
               </Replica>
             </li>
@@ -420,6 +421,10 @@ export function HelpPane() {
               pane is narrow, the node number hides first, so the value and the
               label keep the room.
             </p>
+            <p>Toggle REVERSE to flip the vertical order of the rows.</p>
+            <Replica>
+              <Switch label="Reverse" on={false} onToggle={none} />
+            </Replica>
           </PaneBlock>
           <PaneBlock title="NodeLink">
             <p>

@@ -17,7 +17,7 @@ Consider these steps as a quick start:
 3. Then look across to other panes, the same nodes highlight with blue and edges with orange, wherever they sit in their respective visual patterns.
 4. Click ▲ in EXTEND SET to grow your selection by one hop, and see how far the selection spreads.
 5. Hover the SELECTION COUNT in the top control strip and click CLEAR to start over, or lasso an empty region in any pane.
-6. Run AUTO SWEEP at the bottom control strip to scan an animated selection band area across the vertical span of the pane, then watch the selection across every other pane.
+6. Run AUTO SWEEP at the bottom control strip to scan an animated selection band across the pane, then watch the selection across every other pane.
 
 ## Panes
 

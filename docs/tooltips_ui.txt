@@ -61,7 +61,7 @@ SHOW: Turn off the HELP illustrations, leaving only text.
 
 LABELS PANE
 
-VERTICAL ORDER BY: Sorts the vertical order of rows by LABELS (A–Z), DEGREE, ONION or EIGENVECTOR. Toggle REVERSE to flip the order.
+VERTICAL ORDER BY: Sorts the vertical order of rows by LABELS (A–Z), DEGREE or ONION. Toggle REVERSE to flip the order.
 
 
 NODELINK PANE

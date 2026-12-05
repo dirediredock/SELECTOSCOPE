@@ -30,6 +30,8 @@ describe("builds", () => {
     old.meta.has_labels = !!old.nodes.label;
     old.meta.report = { rows: 78, self_loops: 0, repeated: 0, components: 1, dropped_nodes: 0, dropped_edges: 0 };
     old.centrality = { eigenvector: old.nodes.node_id.map(() => 0.1) };
+    const order = old.seriations.harm1;
+    for (const k of ["harm2", "harm3", "pc2", "pc3"]) old.seriations[k] = order;
     for (const mode of Object.values(old.ksnakes.orders) as { crossings?: object }[]) mode.crossings = { packed: 0, topdown: 0 };
     expect(stringify(fromJson(old)) === text).toBe(true);
   });

@@ -3,8 +3,8 @@ import { TEXT } from "../controlText";
 // The pane types, in the header menu's order. `native` is the item type the
 // pane selects and hovers; `list` panes scroll vertically with the wheel.
 // `ar` is the default width / height (styles.css `--ar`), from which Fit's
-// opening row takes its proportions (PaneRow.tsx then sets Labels and Data to
-// their opening tiles).
+// opening row takes its proportions (PaneRow.tsx then sets Labels, Data and
+// any FIT_OPENING_AR panes to their opening widths).
 export const PANES = [
   { id: "data", title: "Data", native: null, list: true, ar: 1 / 3 },
   { id: "labels", title: "Labels", native: "node", list: true, ar: 1 / 3 },

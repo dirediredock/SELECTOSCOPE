@@ -8,8 +8,8 @@ import { TEXT } from "../controlText";
 
 // One labelled group of controls, like the top strip's Selection set, on its own
 // tray. The caps label names the group, so a bare "Run" or "Retry" is read in
-// its context. A live tray is white: the Selection set, the Selection count
-// and Auto Sweep. A tray's tip (docs/tooltips_ui.txt, where a tray may have
+// its context. A live tray is white: the Selection set and the Selection
+// count. A tray's tip (docs/tooltips_ui.txt, where a tray may have
 // none) covers the whole tray, and the controls inside have none (but a file
 // pill's report). Why: one target per question, large enough to rest on.
 export function Section(props: { label: string; tip?: string; live?: boolean; idle?: boolean; children: ReactNode }) {
@@ -191,13 +191,12 @@ export function Transport(props: {
   running: boolean;
   onClick: () => void;
   disabled?: boolean;
-  sweep?: boolean; // Auto Sweep's: larger glyphs, and flat
+  sweep?: boolean; // Auto Sweep's: larger glyphs, styled as Help's ?
 }) {
   return (
     <button
       type="button"
       className={`action transport control-text${props.running ? " is-running" : ""}${props.sweep ? " is-sweep" : ""}`}
-      data-state={props.state}
       onClick={props.onClick}
       disabled={props.disabled}
     >
