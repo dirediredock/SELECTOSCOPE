@@ -269,7 +269,8 @@ export function HelpPane() {
           <p>
             Choose in SELECTION SET whether a drawn area takes NODES, EDGES or
             BOTH. In a pane with only node items, EDGES mode takes the edges
-            between the nodes inside the drawn area.
+            between the nodes inside the drawn area. Slide CONTRAST in
+            SELECTION SET to fade everything but the selection set.
           </p>
           <Replica>
             <Choice
@@ -277,6 +278,14 @@ export function HelpPane() {
               options={SELECT_MODES}
               value="both"
               onPick={none}
+            />
+          </Replica>
+          <Replica>
+            <Slider
+              label="Contrast"
+              range={CONTRAST}
+              value={40}
+              onChange={none}
             />
           </Replica>
           <p>
@@ -333,18 +342,9 @@ export function HelpPane() {
             shapes at full height and scroll sideways instead.
           </p>
           <p>
-            Slide CONTRAST in the top control strip to fade everything but the
-            selection set, and turn on DARK to make selections stand out more,
-            in some cases.
+            Turn on DARK in THEME to make selections stand out more, in some
+            cases.
           </p>
-          <Replica>
-            <Slider
-              label="Contrast"
-              range={CONTRAST}
-              value={40}
-              onChange={none}
-            />
-          </Replica>
           <Replica>
             <Switch label="Dark" on={false} onToggle={none} />
           </Replica>

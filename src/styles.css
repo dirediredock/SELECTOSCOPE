@@ -1544,6 +1544,12 @@ textarea {
   user-select: none;
 }
 
+/* Its Auto Sweep runs: the gray of a passed pane. Before .is-focused, so
+   focus wins. */
+.pane.is-sweeping {
+  background: var(--pane-passed);
+}
+
 .pane.is-focused {
   background: var(--pane-focused);
 }
@@ -1798,9 +1804,10 @@ textarea {
   opacity: 1;
 }
 
-/* The title and its subtitle, one line tall. A subtitle that doesn't fit wraps
-   onto a second line, which is clipped, so it hides whole before the title
-   loses a letter. It takes the room up to the percent. The padding, cancelled
+/* The title and its subtitle's parts, one line tall. A part that doesn't fit
+   wraps onto a second line, which is clipped, taking every later part with
+   it: the last part hides first, and all hide before the title loses a
+   letter. It takes the room up to the percent. The padding, cancelled
    by the margin, leaves the title's focus ring inside the clip. */
 .pane-heading {
   flex: 1;
@@ -1847,20 +1854,26 @@ textarea {
   outline: var(--focus-ring);
 }
 
-/* What the pane's strip has chosen: a readout, a step softer and smaller than
-   the title, in sentence case. It follows the title's colour, hover included,
-   and a click on it toggles the menu as the rest of the band does. It sits
-   centred on the title, nudged up so its lowercase reads level with the caps. */
+/* What the pane is about and what its strip has chosen: the title's size, a
+   step softer, set apart by its regular weight and sentence case. It follows the
+   title's colour, hover included, and a click on it toggles the menu as the
+   rest of the band does. It sits centred on the title, nudged up so its
+   lowercase reads level with the caps. */
 .pane-subtitle {
   flex: none;
   margin-left: 0.1rem;
   color: var(--pane-title);
-  font-size: calc(var(--fs-pane-title) * 0.85);
+  font-size: var(--fs-pane-title);
   font-weight: 400;
   line-height: 1;
-  white-space: nowrap;
-  opacity: 0.75;
+  /* pre, not nowrap: a later part's leading space would drop at its line's start. */
+  white-space: pre;
+  opacity: 0.8;
   transform: translateY(-0.08em);
+}
+
+.pane-subtitle + .pane-subtitle {
+  margin-left: 0;
 }
 
 .pane-header:hover .pane-subtitle {
@@ -1868,64 +1881,6 @@ textarea {
 }
 
 .pane.is-focused .pane-subtitle {
-  color: #fff;
-}
-
-/* This pane's sweep runs: a play glyph before the title, in the
-   title's neutral colour. An indicator, not a control. It pushes the title
-   right, and the heading's growth keeps the percent at the far end. */
-.pane-sweep {
-  flex: none;
-  display: flex;
-  align-items: center;
-  /* The header's 0.5rem gap and the title's 0.5rem padding, less this,
-     leave 0.6rem to the title's text. */
-  margin-right: -0.4rem;
-  padding-left: 0.5rem;
-  /* Centred on the capitals rather than the line, it reads level with them. */
-  position: relative;
-  top: -0.0833rem; /* 1px */
-  color: var(--pane-title);
-  font-size: var(--fs-pane-title);
-  line-height: 1;
-}
-
-.pane-sweep .glyph {
-  width: 0.78em;
-  height: 0.86em;
-}
-
-/* While the sweep runs, the glyph pulses: a process is running. Paused, it
-   holds still. */
-.pane-sweep.is-running .glyph {
-  transform-origin: center;
-  animation: sweep-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes sweep-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.35;
-    transform: scale(0.88);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pane-sweep.is-running .glyph {
-    animation: none;
-  }
-}
-
-/* It follows the title's colour, hover included. */
-.pane-header:hover .pane-sweep {
-  color: var(--text-strong);
-}
-
-.pane.is-focused .pane-sweep {
   color: #fff;
 }
 

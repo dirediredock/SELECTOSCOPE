@@ -82,7 +82,6 @@ export const TEXT = {
 
   // Every pane's banner and header menu.
   pane: {
-    sweepRunning: "Auto Sweep active",
     // The header, a tray of its own: the title's menu, then the zoom percent's fit or Data's ?.
     menuTip: tip(HEADER, "TITLE"),
     fitTip: tip(HEADER, "ZOOM %"),

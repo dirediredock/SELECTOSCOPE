@@ -29,7 +29,7 @@ Drag in any pane to draw a selection area, any selected items replace the existi
 With BRUSH choose a modality for the drawn selection.
 Hold Shift while dragging to add to the selection, or Alt (Windows) or Option (MacOS) to remove.
 Click a hovered item (in red) to add or remove it from the selection set.
-Choose in SELECTION SET whether a drawn area takes NODES, EDGES or BOTH. In a pane with only node items, EDGES mode takes the edges between the nodes inside the drawn area.
+Choose in SELECTION SET whether a drawn area takes NODES, EDGES or BOTH. In a pane with only node items, EDGES mode takes the edges between the nodes inside the drawn area. Slide CONTRAST in SELECTION SET to fade everything but the selection set.
 SELECTION COUNT shows how much of the graph each set holds. Hover and click CLEAR to empty the selection set.
 Click ▲ in EXTEND SET to grow your selection by one hop; ▼ steps back, but never removes what you picked yourself.
 An empty drawn area in any pane clears an existing selection.
@@ -43,7 +43,7 @@ Click a pane's zoom % at the respective pane header (or bottom control strip) to
 Click a pane's header to change its pane type or aspect ratio (pane width). Multiple copies of the same pane type are allowed.
 Drag the border between two panes to resize them. Double-click it to make panes on each side of the border have equal pane width.
 When the browser window is taller than it is wide, panes keep their shapes at full height and scroll sideways instead.
-Slide CONTRAST in the top control strip to fade everything but the selection set, and turn on DARK to make selections stand out more, in some cases.
+Turn on DARK in THEME to make selections stand out more, in some cases.
 
 PANES
 

@@ -22,8 +22,8 @@ export type PaneType = (typeof PANES)[number]["id"];
 export const DEFAULT_LINEUP: readonly PaneType[] = ["data", "nodelink", "matrix", "matrix", "shells", "hops"];
 
 // Fit's opening width / height for a type narrower than its `ar` gives: each
-// matrix opens slim, at 0.17, and NodeLink takes the room they give up.
-export const FIT_OPENING_AR: Partial<Record<PaneType, number>> = { matrix: 0.17 };
+// matrix opens slim, at 0.19, and NodeLink takes the room they give up.
+export const FIT_OPENING_AR: Partial<Record<PaneType, number>> = { matrix: 0.19 };
 
 export const paneInfo = (type: PaneType) => PANES.find((p) => p.id === type)!;
 export const paneTitle = (type: PaneType) => paneInfo(type).title;

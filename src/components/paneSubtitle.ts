@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Store } from "../state/createStore";
 import type { PaneType } from "../state/panes";
 import type { SlotId } from "../state/paneRow";
-import { CENSUS_MEASURES, LABEL_SORTS, LAYOUTS, ORDERINGS, SERIATIONS } from "../controlOptions";
+import { CENSUS_MEASURES, FORMS, LABEL_SORTS, ORDERINGS, SERIATIONS } from "../controlOptions";
 import { labelsOf, labelsPaneStore } from "../state/labelsPane";
 import type { LabelsSettings } from "../state/labelsPane";
 import { nodelinkOf, nodelinkPaneStore } from "../state/nodelinkPane";
@@ -20,8 +20,24 @@ import { useStore } from "../state/createStore";
 // The subtitle beside a pane's title: what the pane's strip has chosen,
 // in the strip's own words, so every header says what it shows even when
 // another pane holds the strip. A readout only. A setting at its default that
-// changes little (Shells' singletons apart, the matrix's
-// diamond, Spacing 0) adds nothing.
+// changes little (Shells' singletons apart, Spacing 0) adds nothing; the
+// matrix names its form either way. Shells, Hops and NodeLink lead with what
+// they are about: the measure each lays out, or the dataset on screen. A
+// hyphen sets each part apart, and where the header runs short the last part
+// hides first, then the one before, the title never.
+
+const SHELLS_LEAD = "Density";
+const HOPS_LEAD = "Eccentricity";
+
+const SEP = " - ";
+
+// The lead, then the readout's parts, each after the first carrying its
+// hyphen, so a part hides with its own. The lead is whole, as a dataset's
+// title may hold a hyphen of its own; the readouts' words never do.
+export const subtitleParts = (lead: string | null, readout: string) => {
+  const parts = readout.split(SEP);
+  return [...(lead ? [lead] : []), ...parts].map((p, i) => (i ? SEP + p : p));
+};
 
 const labelOf = <T extends { id: string; label: string }>(options: readonly T[], id: string) =>
   options.find((o) => o.id === id)!.label;
@@ -31,15 +47,16 @@ const labelOf = <T extends { id: string; label: string }>(options: readonly T[],
 export const labelsSubtitle = ({ sort, reverse }: LabelsSettings) =>
   labelOf(LABEL_SORTS, sort) + (reverse ? ", reversed" : "");
 
-// The layout, and while Interactive is on the layout it started from.
+// The layout's dimensions alone, its source untold (2D or 3D, force-directed
+// or Bespoke); Interactive, a 2D simulation from whichever layout it started.
 export const nodelinkSubtitle = ({ layout, live }: Pick<NodeLinkSettings, "layout" | "live">) =>
-  live ? `Interactive from ${labelOf(LAYOUTS, layout)}` : labelOf(LAYOUTS, layout);
+  live ? "2D (Interactive)" : layout === "fd3d" || layout === "own3d" ? "3D" : "2D";
 
 export const matrixSubtitle = ({ seriation, form }: MatrixSettings) =>
-  labelOf(SERIATIONS, seriation) + (form === "square" ? ", square" : "");
+  labelOf(SERIATIONS, seriation) + SEP + labelOf(FORMS, form);
 
 export const shellsSubtitle = ({ ordering, group }: Pick<ShellsSettings, "ordering" | "group">) =>
-  labelOf(ORDERINGS, ordering) + (group ? ", grouped" : "");
+  labelOf(ORDERINGS, ordering) + (group ? " (Grouped)" : "");
 
 // The shape order, as its measure, even at Spacing 0, where the lines don't
 // slide but the sweep still follows the order. "Similarity" is the matrix's
@@ -98,9 +115,10 @@ function stagesOf(type: PaneType, slot: SlotId): Stage[] {
   }
 }
 
-// What the strip has chosen, or, while the stage the pane draws from runs,
-// that stage's name.
-export function usePaneSubtitle(slot: SlotId, type: PaneType): string | null {
+// What the strip has chosen, after the pane's lead, or, while the stage the
+// pane draws from runs, that stage's name alone. NodeLink's lead is the
+// dataset's title, none until a graph is on screen.
+export function usePaneSubtitle(slot: SlotId, type: PaneType): string[] | null {
   const store = STORES[type];
   const chosen = useSyncExternalStore(store ? store.subscribe : never, () => paneSubtitle(type, slot));
   const stages = useSyncExternalStore(store ? store.subscribe : never, () => stagesOf(type, slot).join(","));
@@ -108,5 +126,9 @@ export function usePaneSubtitle(slot: SlotId, type: PaneType): string | null {
     const stage = s.graph && stages ? waitStage(s, stages.split(",") as Stage[]) : null;
     return stage && s.stages[stage].status === "running" ? STAGE_NAMES[stage] : null;
   });
-  return waiting ?? chosen;
+  const lead = useStore(datasetStore, (s) =>
+    type === "shells" ? SHELLS_LEAD : type === "hops" ? HOPS_LEAD : type === "nodelink" ? (s.graph?.title ?? null) : null,
+  );
+  if (waiting) return [waiting];
+  return chosen === null ? null : subtitleParts(lead, chosen);
 }

@@ -1,6 +1,6 @@
 TOP CONTROL STRIP
 
-SELECTION SET: Choose whether a drawn area takes NODES, EDGES or BOTH.
+SELECTION SET: Choose whether a drawn area takes NODES, EDGES or BOTH. CONTRAST fades everything but the selection set.
 
 SELECTION COUNT: Shows how much of the graph each set holds; hover and CLEAR to empty the selection set.
 
@@ -12,7 +12,7 @@ EXTEND SET: Grow or shrink your selection one hop at a time.
 
 BRUSH AND EXTEND SET, SWEEPING: While a sweep is active, BRUSH and EXTEND SET are on hold and inactive.
 
-THEME: CONTRAST fades everything but the selection set, and DARK can make selections stand out more.
+THEME: DARK can make selections stand out more.
 
 
 PANE HEADER
