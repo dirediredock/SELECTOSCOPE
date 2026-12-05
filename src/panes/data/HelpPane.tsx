@@ -467,8 +467,8 @@ export function HelpPane() {
               symmetric ordering of nodes along the side of the matrix. For
               selection, a drawn area takes the edge points inside it: in EDGES
               mode the edge points directly, in BOTH mode their node endpoints
-              as well. In NODES mode a drawn area only selects matrix
-              gridlines.
+              as well. In NODES mode a drawn area only selects the nodes whose
+              column gridlines it crosses.
             </p>
             <p>
               Layout: The visual idiom is the classic Adjacency Matrix, where
@@ -667,12 +667,12 @@ export function HelpPane() {
             <ShapeOrder measure="spread" />
             <p>
               SKEW is a measure of how much of the polyline shape exists before
-              or after the mean hop. Polylines whose bulk shape occurs in early
+              or after the median hop. Polylines whose bulk shape occurs in early
               hops and trail off in a long tail move to the left, while a
               polyline shape that starts shallow and climbs later moves to the
               right. In percent, how much further the polyline's last tenth of
-              stubs lies past its mean hop, versus its first tenth lies before
-              the mean hop, as a share of length in hops.
+              stubs lies past its median hop, versus its first tenth lies before
+              the median hop, as a share of length in hops.
             </p>
             <ShapeOrder measure="skew" />
           </PaneBlock>

@@ -184,12 +184,13 @@ export function MatrixPane({ slot }: { slot: SlotId }) {
       gesture.refreshHover();
     };
 
-    // The sweep follows the seriation picked, even before a glide lands.
+    // The sweep follows the seriation and form picked, even before a glide lands.
     const axis = (sideways: boolean) => {
       const g = datasetStore.get().graph;
       if (!g || !ready()) return null;
-      const row = current()?.row ?? rowsOf(g.seriations[matrixOf(slot).seriation]!);
-      return sweepAxis(row, g.edgeSource, g.edgeTarget, sideways);
+      const { seriation, form } = matrixOf(slot);
+      const row = current()?.row ?? rowsOf(g.seriations[seriation]!);
+      return sweepAxis(row, g.edgeSource, g.edgeTarget, sideways, form);
     };
 
     const ro = new ResizeObserver(() => frame.schedule(full));

@@ -26,6 +26,7 @@ const LABEL_MIN_PX = 12;
 function traceLine(ctx: CanvasRenderingContext2D, s: CensusScene, v: number) {
   const p = s.view.pos;
   const first = s.offset[v]!, last = s.offset[v + 1]!;
+  if (first >= last) return;
   ctx.moveTo(p[2 * first]!, p[2 * first + 1]!);
   for (let i = first + 1; i < last; i++) ctx.lineTo(p[2 * i]!, p[2 * i + 1]!);
 }

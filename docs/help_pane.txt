@@ -84,7 +84,7 @@ Toggle INTERACTIVE mode to start a force-directed simulation from the current la
 
 MATRIX PANE
 
-This pane surfaces visual patterns from matrix seriation, or the symmetric ordering of nodes along the side of the matrix. For selection, a drawn area takes the edge points inside it: in EDGES mode the edge points directly, in BOTH mode their node endpoints as well. In NODES mode a drawn area only selects matrix gridlines.
+This pane surfaces visual patterns from matrix seriation, or the symmetric ordering of nodes along the side of the matrix. For selection, a drawn area takes the edge points inside it: in EDGES mode the edge points directly, in BOTH mode their node endpoints as well. In NODES mode a drawn area only selects the nodes whose column gridlines it crosses.
 
 Layout: The visual idiom is the classic Adjacency Matrix, where edges are points, and their respective nodes drawn as lines along rows and columns. By default the matrix is shown as a DIAMOND with the diagonal running vertically, though the traditional SQUARE view is also available.
 
@@ -126,7 +126,7 @@ REACH is a measure of where the mean of the polyline shape is, in terms of hops.
 
 SPREAD is a measure of how much of the polyline shape spreads horizontally over hops. Polyline shapes that spread over many hops move to the left, while polylines that have a narrow peak move to the right. In percent, the standard deviation of the polyline in hops, as a share of length in hops.
 
-SKEW is a measure of how much of the polyline shape exists before or after the mean hop. Polylines whose bulk shape occurs in early hops and trail off in a long tail move to the left, while a polyline shape that starts shallow and climbs later moves to the right. In percent, how much further the polyline's last tenth of stubs lies past its mean hop, versus its first tenth lies before the mean hop, as a share of length in hops.
+SKEW is a measure of how much of the polyline shape exists before or after the median hop. Polylines whose bulk shape occurs in early hops and trail off in a long tail move to the left, while a polyline shape that starts shallow and climbs later moves to the right. In percent, how much further the polyline's last tenth of stubs lies past its median hop, versus its first tenth lies before the median hop, as a share of length in hops.
 
 AUTO SWEEP
 

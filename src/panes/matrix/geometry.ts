@@ -77,6 +77,8 @@ export function columnsInQuad(quad: ArrayLike<number>, pose: number, n: number):
     c0 = Math.min(c0, c);
     c1 = Math.max(c1, c);
   }
+  // A graze restricted solely to the outer boundary (c = 0 or c = n) has no interior overlap.
+  if (c1 <= 0 || c0 >= n) return null;
   const lo = Math.min(n - 1, Math.floor(c0));
   const hi = Math.max(lo, Math.min(n - 1, Math.ceil(c1) - 1));
   return [lo, hi];
@@ -102,14 +104,19 @@ export function outline(pose: number, n: number): number[] {
   return corners.flatMap(([r, c]) => toLayout(pose, r, c));
 }
 
-// The sweep's two axes, as shares of 2n. Down the diagonal, the edge points
-// by row + col + 1 (the diamond's height, top to bottom), each node lit with
-// an edge of its, as a Both-mode shape's endpoints are (a band across the
-// diamond crosses nearly every column, so nodes do not follow the columns a
-// Nodes-mode shape takes). Sideways, the rows and
-// columns in seriation order, each node at 2 row + 1, each edge lit when both
-// its ends are, as in a node pane.
-export function sweepAxis(row: Uint32Array, source: Uint32Array, target: Uint32Array, sideways = false): SweepAxis {
+// The sweep's two axes, as shares of 2n. In the diamond, down the diagonal
+// places edge points by row + col + 1 (the diamond's height, top to bottom),
+// each node lit with an edge of its, as a Both-mode shape's endpoints are.
+// In the square (vertical down rows or horizontal across columns), and
+// sideways in the diamond, nodes sit in seriation order at (2 row + 1) / 2n,
+// each edge lit when both its ends are.
+export function sweepAxis(
+  row: Uint32Array,
+  source: Uint32Array,
+  target: Uint32Array,
+  sideways = false,
+  form: Form = "diamond",
+): SweepAxis {
   const n = row.length;
   const span = 2 * n;
   const m = source.length;
@@ -132,7 +139,7 @@ export function sweepAxis(row: Uint32Array, source: Uint32Array, target: Uint32A
   }
   const pitch = Float64Array.from(reach, (r, v) => (degree[v] ? r / degree[v]! : 0));
   const voice = { type: "node", at: nodes, pitch } as const;
-  if (sideways) return { nodes, voice };
+  if (sideways || form === "square") return { nodes, voice };
   const edges = new Float64Array(m);
   for (let e = 0; e < m; e++) edges[e] = (row[source[e]!]! + row[target[e]!]! + 1) / span;
   return { edges, voice };

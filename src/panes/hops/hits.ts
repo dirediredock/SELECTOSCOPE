@@ -106,6 +106,7 @@ export function polylineHitTester(pos: () => Float32Array, offset: () => Uint32A
       let bestD = REACH * REACH;
       for (let v = 0; v + 1 < off.length; v++) {
         const first = off[v]!, last = off[v + 1]! - 1;
+        if (last < first) continue;
         for (let i = first; i <= Math.max(first, last - 1); i++) {
           const j = Math.min(i + 1, last);
           const ax = p[2 * i]!, ay = p[2 * i + 1]!, bx = p[2 * j]!, by = p[2 * j + 1]!;
@@ -125,6 +126,7 @@ export function polylineHitTester(pos: () => Float32Array, offset: () => Uint32A
       const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx);
       const y0 = Math.min(ay, by), y1 = Math.max(ay, by);
       return within(x0, y0, x1, y1, (p, first, last) => {
+        if (last < first) return false;
         for (let i = first; i <= Math.max(first, last - 1); i++) {
           const j = Math.min(i + 1, last);
           if (segmentInRect(p[2 * i]!, p[2 * i + 1]!, p[2 * j]!, p[2 * j + 1]!, x0, y0, x1, y1)) return true;

@@ -111,6 +111,9 @@ describe("columns", () => {
     expect(columnsInQuad([-3, -1, 1.5, -1, 1.5, -3, -3, -3], POSE.square, 10)).toEqual([0, 1]);
     expect(columnsInQuad([-3, -1, -1, -1, -1, -3, -3, -3], POSE.square, 10)).toBeNull();
     expect(columnsInQuad([2, 1, 4, 1, 4, 3, 2, 3], POSE.square, 10)).toBeNull();
+    // Touching only the outer border (c = 0 or c = n) selects nothing.
+    expect(columnsInQuad([10, -1, 12, -1, 12, -3, 10, -3], POSE.square, 10)).toBeNull();
+    expect(columnsInQuad([-2, -1, 0, -1, 0, -3, -2, -3], POSE.square, 10)).toBeNull();
   });
 });
 
@@ -133,5 +136,15 @@ describe("sweepAxis's voice", () => {
     const { pitch } = sweepAxis(row, source, target).voice!;
     // Node 0 reaches 1 and 3 (mean 2), node 1 reaches 1, node 3 the whole way.
     expect(Array.from(pitch)).toEqual([2, 1, 0, 3]); // node 2 has no edge
+  });
+
+  it("sweeps edges down the diagonal in diamond form, and rows in square form", () => {
+    const diamond = sweepAxis(row, source, target, false, "diamond");
+    expect(diamond.edges).toBeDefined();
+    expect(diamond.nodes).toBeUndefined();
+    const square = sweepAxis(row, source, target, false, "square");
+    expect(square.nodes).toBeDefined();
+    expect(square.edges).toBeUndefined();
+    expect(Array.from(square.nodes!)).toEqual([1 / 8, 3 / 8, 5 / 8, 7 / 8]);
   });
 });
