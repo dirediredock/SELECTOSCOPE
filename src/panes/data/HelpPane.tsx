@@ -500,12 +500,15 @@ export function HelpPane() {
               visual pattern, are the graph's two mass-balanced poles.
             </p>
             <p>
-              SIMILARITY captures structural information, or how similar the
-              neighborhoods of two nodes are. It uses Principal Component
+              COMMONALITY captures structural information, or how many
+              neighbors two nodes have in common. It uses Principal Component
               Analysis (PCA) seriation, ordering nodes by the first principal
-              component of their neighborhoods, which places nodes with similar
-              neighborhoods close, whether or not they are linked. The diagonal
-              polar ends surface the strongest contrast between neighborhoods.
+              component of their neighborhoods, which places nodes that share
+              neighbors close, whether or not they are linked, so linked nodes
+              with no neighbors in common can sit at opposite poles. The
+              diagonal polar ends surface the strongest contrast between
+              neighborhoods; nodes near the middle sit outside that contrast
+              rather than share neighbors.
             </p>
             <p>
               Both diagonal orders start from their denser pole, with the higher

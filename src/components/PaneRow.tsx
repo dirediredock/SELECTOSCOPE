@@ -3,7 +3,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from
 import { useStore } from "../state/createStore";
 import { paneRowStore, setShares } from "../state/paneRow";
 import type { SlotId } from "../state/paneRow";
-import { FIT_OPENING_AR, paneInfo, scrollOpeningAr } from "../state/panes";
+import { FIT_OPENING_AR, FIT_OPENING_FROM_HOPS, paneInfo, scrollOpeningAr } from "../state/panes";
 import type { PaneType } from "../state/panes";
 import { Pane } from "./Pane";
 import { NodeLinkPane } from "../panes/nodelink/NodeLinkPane";
@@ -99,7 +99,8 @@ export function PaneRow() {
   // width, and the room goes to the plots. Data (opening on Help) takes its
   // Tall 3:1 tile, as in Scroll; Labels, at its minimum, gives none of that
   // room. Then each matrix narrows to its slim opening ratio (FIT_OPENING_AR),
-  // and NodeLink alone takes what they give up. Once shares exist they are the
+  // and NodeLink takes what they give up, plus the part Hops pays
+  // (FIT_OPENING_FROM_HOPS). Once shares exist they are the
   // user's, so this only runs the first time the row fits.
   useLayoutEffect(() => {
     if (fit && !paneRowStore.get().shares) {
@@ -111,14 +112,18 @@ export function PaneRow() {
       if (labels >= 0) w = resizeOne(w, labels, PANE_MIN_PX, PANE_MIN_PX);
       if (data >= 0) w = resizeOne(w, data, scrollOpeningAr("data") * panes[data].getBoundingClientRect().height, PANE_MIN_PX);
       const nodelink = slots.findIndex((x) => x.type === "nodelink");
+      const hops = slots.findIndex((x) => x.type === "hops");
       let slimmed = false;
       slots.forEach((x, i) => {
         const ar = FIT_OPENING_AR[x.type];
         if (ar === undefined || nodelink < 0) return;
-        const target = Math.max(PANE_MIN_PX, ar * panes[i].getBoundingClientRect().height);
+        const h = panes[i].getBoundingClientRect().height;
+        const target = Math.max(PANE_MIN_PX, ar * h);
         const give = w[i] - target;
         if (give <= 0) return;
-        w = w.map((v, j) => (j === i ? target : j === nodelink ? v + give : v));
+        // Hops pays its part, down to its minimum; NodeLink is spared that much.
+        const paid = hops < 0 ? 0 : Math.max(0, Math.min(FIT_OPENING_FROM_HOPS * h, w[hops] - PANE_MIN_PX));
+        w = w.map((v, j) => (j === i ? target : j === nodelink ? v + give + paid : j === hops ? v - paid : v));
         slimmed = true;
       });
       if (labels >= 0 || data >= 0 || slimmed) setShares(toShares(w));

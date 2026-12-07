@@ -1,6 +1,6 @@
 EXAMPLES
 
-example_selectoscope: Example graph that illustrates how proximity, similarity, density, eccentricity, and degree decouple across views.
+example_selectoscope: Example graph that illustrates how proximity, commonality, density, eccentricity, and degree decouple across views.
 
 example_onion: Example graph that illustrates onion decomposition. From Hébert-Dufresne, Grochow, Allard (2016). Multi-scale structure and topological anomaly detection via a new network statistic: The onion decomposition. Scientific Reports, 6(1), 31708.
 

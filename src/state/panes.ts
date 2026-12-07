@@ -17,13 +17,18 @@ export const PANES = [
 export type PaneType = (typeof PANES)[number]["id"];
 
 // The row the app opens with. Two matrices side by side, one per order
-// (matrixPane.ts opens them on Proximity and Similarity); Labels sits out,
+// (matrixPane.ts opens them on Proximity and Commonality); Labels sits out,
 // offered in the header menu.
 export const DEFAULT_LINEUP: readonly PaneType[] = ["data", "nodelink", "matrix", "matrix", "shells", "hops"];
 
 // Fit's opening width / height for a type narrower than its `ar` gives: each
-// matrix opens slim, at 0.2, and NodeLink takes the room they give up.
-export const FIT_OPENING_AR: Partial<Record<PaneType, number>> = { matrix: 0.2 };
+// matrix opens slim, at 0.22, and NodeLink takes the room they give up.
+export const FIT_OPENING_AR: Partial<Record<PaneType, number>> = { matrix: 0.22 };
+
+// Of that opening width, the part Hops pays instead of NodeLink, as width /
+// height per slimmed pane: NodeLink opens as wide as at a 0.2 matrix, and the
+// last 0.02 of each matrix comes out of Hops.
+export const FIT_OPENING_FROM_HOPS = 0.02;
 
 export const paneInfo = (type: PaneType) => PANES.find((p) => p.id === type)!;
 export const paneTitle = (type: PaneType) => paneInfo(type).title;

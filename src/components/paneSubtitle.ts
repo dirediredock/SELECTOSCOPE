@@ -63,7 +63,7 @@ export const shellsSubtitle = ({ ordering, group }: Pick<ShellsSettings, "orderi
   labelOf(ORDERINGS, ordering) + (group ? " (Grouped)" : "");
 
 // The shape order, as its measure, even at Spacing 0, where the lines don't
-// slide but the sweep still follows the order. "Similarity" is the matrix's
+// slide but the sweep still follows the order. "Commonality" is the matrix's
 // word alone.
 export const hopsSubtitle = ({ measure }: Pick<HopsSettings, "measure">) => labelOf(CENSUS_MEASURES, measure);
 

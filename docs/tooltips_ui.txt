@@ -73,7 +73,7 @@ LAYOUT, TOO LARGE: Because of runtime computing cost, INTERACTIVE mode is unavai
 
 MATRIX PANE
 
-DIAGONAL ORDER BY: Sets the matrix seriation, or the symmetric ordering of nodes along the side of the matrix, by PROXIMITY (linked nodes close) or SIMILARITY (similar neighborhoods close).
+DIAGONAL ORDER BY: Sets the matrix seriation, or the symmetric ordering of nodes along the side of the matrix, by PROXIMITY (linked nodes close) or COMMONALITY (nodes with neighbors in common close).
 
 LAYOUT: Shows the matrix as a DIAMOND, with the diagonal running vertically, or as the traditional SQUARE.
 

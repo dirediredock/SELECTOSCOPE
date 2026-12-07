@@ -92,7 +92,7 @@ The visual pattern surfaced by edge points can reveal positional or structural i
 
 PROXIMITY captures positional information, or where in the topology two nodes are. It uses spectral seriation, ordering nodes by the Fiedler eigenvector, the first and smoothest harmonic of the graph's Laplacian, which places linked nodes close in the visual pattern. The diagonal polar ends, or the extremes of the visual pattern, are the graph's two mass-balanced poles.
 
-SIMILARITY captures structural information, or how similar the neighborhoods of two nodes are. It uses Principal Component Analysis (PCA) seriation, ordering nodes by the first principal component of their neighborhoods, which places nodes with similar neighborhoods close, whether or not they are linked. The diagonal polar ends surface the strongest contrast between neighborhoods.
+COMMONALITY captures structural information, or how many neighbors two nodes have in common. It uses Principal Component Analysis (PCA) seriation, ordering nodes by the first principal component of their neighborhoods, which places nodes that share neighbors close, whether or not they are linked, so linked nodes with no neighbors in common can sit at opposite poles. The diagonal polar ends surface the strongest contrast between neighborhoods; nodes near the middle sit outside that contrast rather than share neighbors.
 
 Both diagonal orders start from their denser pole, with the higher mean degree facing the top of the pane.
 

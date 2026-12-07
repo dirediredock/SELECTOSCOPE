@@ -4,7 +4,7 @@
 //   harm1  Proximity: the combinatorial Laplacian's (L = D - A) first
 //          eigenvector after the constant one, the Fiedler vector. FD takes
 //          the first WAVES harmonics as its seeds; only the first orders.
-//   pc1    Similarity: each node's score on the first principal component
+//   pc1    Commonality: each node's score on the first principal component
 //          of the column-centred adjacency rows X, the top eigenvector of X Xᵀ
 //
 // Each vector is oriented so the denser end comes first: the quarter of nodes

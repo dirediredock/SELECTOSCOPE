@@ -16,7 +16,7 @@ async function load() {
 describe("the matrix orders", () => {
   beforeEach(() => vi.resetModules());
 
-  it("open the default row on Proximity, then Similarity", async () => {
+  it("open the default row on Proximity, then Commonality", async () => {
     const m = await load();
     expect(m.orders()).toEqual(["harm1", "pc1"]);
   });
@@ -36,7 +36,7 @@ describe("the matrix orders", () => {
     expect(m.orders()).toEqual(["harm1", "pc1", "harm1"]);
   });
 
-  it("reset to Proximity, then Similarity, on a dataset switch", async () => {
+  it("reset to Proximity, then Commonality, on a dataset switch", async () => {
     const m = await load();
     const [left, right] = m.slotsOf("matrix");
     m.setSeriation(left, "pc1");
