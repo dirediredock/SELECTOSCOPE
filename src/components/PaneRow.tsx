@@ -14,7 +14,7 @@ import { HelpPane } from "../panes/data/HelpPane";
 import { focus, interfaceStore } from "../state/interface";
 import { ShellsPane } from "../panes/shells/ShellsPane";
 import { HopsPane } from "../panes/hops/HopsPane";
-import { PANE_MIN_PX, dragHandle, evenPair, resizeOne, sharesFromRatios, toShares } from "./paneWidths";
+import { PANE_MIN_PX, dragHandle, evenPair, makeRoom, resizeOne, sharesFromRatios, toShares } from "./paneWidths";
 import { maxWidthsOf, rowPanes, widthsOf } from "./fitRow";
 import { beginGesture, endGesture, gestureActive } from "../interaction/activeGesture";
 
@@ -94,27 +94,32 @@ export function PaneRow() {
   // its Scroll ratio.
   const shares = saved ? slots.map((x) => saved[x.slot]) : sharesFromRatios(slots.map((x) => paneInfo(x.type).ar));
 
-  // Fit opens with Labels, where the line-up has it (the default one doesn't),
-  // at its narrowest, as its Minimum tile sets it: the list reads at that
-  // width, and the room goes to the plots. Data (opening on Help) takes its
-  // Tall 3:1 tile, as in Scroll; Labels, at its minimum, gives none of that
-  // room. Then each matrix narrows to its slim opening ratio (FIT_OPENING_AR),
-  // and NodeLink takes what they give up, plus the part Hops pays
-  // (FIT_OPENING_FROM_HOPS). Once shares exist they are the
-  // user's, so this only runs the first time the row fits.
+  // Fit's opening widths. The row is first laid out as if Labels weren't in
+  // it: Data (opening on Help) takes its Tall 3:1 tile, as in Scroll; each
+  // matrix narrows to its slim opening ratio (FIT_OPENING_AR), and NodeLink
+  // takes what they give up, plus the part Hops pays (FIT_OPENING_FROM_HOPS).
+  // Then Labels goes in at its narrowest, as its Minimum tile sets it (the
+  // list reads at that width), and Data and NodeLink pay for it and its gap
+  // half each, so the plots right of NodeLink open as wide as without it.
+  // Once shares exist they are the user's, so this only runs the first time
+  // the row fits.
   useLayoutEffect(() => {
     if (fit && !paneRowStore.get().shares) {
       // One pass over the drawn widths: the row hasn't redrawn between the two.
-      const panes = rowPanes();
-      let w = widthsOf(panes);
+      const drawn = rowPanes();
       const labels = slots.findIndex((x) => x.type === "labels");
-      const data = slots.findIndex((x) => x.type === "data");
-      if (labels >= 0) w = resizeOne(w, labels, PANE_MIN_PX, PANE_MIN_PX);
-      if (data >= 0) w = resizeOne(w, data, scrollOpeningAr("data") * panes[data].getBoundingClientRect().height, PANE_MIN_PX);
-      const nodelink = slots.findIndex((x) => x.type === "nodelink");
-      const hops = slots.findIndex((x) => x.type === "hops");
+      const rest = slots.filter((_, i) => i !== labels);
+      const panes = drawn.filter((_, i) => i !== labels);
+      // Without Labels, the rest share its width and one gap more.
+      const gap = labels < 0 || drawn.length < 2 ? 0 : drawn[1].getBoundingClientRect().left - drawn[0].getBoundingClientRect().right;
+      const total = widthsOf(drawn).reduce((a, b) => a + b, 0) + gap;
+      let w = labels < 0 ? widthsOf(drawn) : sharesFromRatios(rest.map((x) => paneInfo(x.type).ar)).map((s) => s * total);
+      const data = rest.findIndex((x) => x.type === "data");
+      if (data >= 0) w = resizeOne(w, data, scrollOpeningAr("data")! * panes[data].getBoundingClientRect().height, PANE_MIN_PX);
+      const nodelink = rest.findIndex((x) => x.type === "nodelink");
+      const hops = rest.findIndex((x) => x.type === "hops");
       let slimmed = false;
-      slots.forEach((x, i) => {
+      rest.forEach((x, i) => {
         const ar = FIT_OPENING_AR[x.type];
         if (ar === undefined || nodelink < 0) return;
         const h = panes[i].getBoundingClientRect().height;
@@ -126,6 +131,10 @@ export function PaneRow() {
         w = w.map((v, j) => (j === i ? target : j === nodelink ? v + give + paid : j === hops ? v - paid : v));
         slimmed = true;
       });
+      if (labels >= 0) {
+        const payers = [data, nodelink].filter((j) => j >= 0);
+        w = makeRoom(w, labels, PANE_MIN_PX, PANE_MIN_PX + gap, payers, PANE_MIN_PX);
+      }
       if (labels >= 0 || data >= 0 || slimmed) setShares(toShares(w));
     }
     if (!fit) centreFocused(rowRef.current!);

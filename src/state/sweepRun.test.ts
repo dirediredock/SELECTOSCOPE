@@ -14,6 +14,7 @@ import {
   wrapStep,
 } from "./sweepRun";
 import {
+  setSweepArea,
   setSweepSideways,
   setSweepSpeed,
   sweepSettingsStore,
@@ -33,7 +34,7 @@ const source = Uint32Array.of(0, 1, 2, 3);
 const target = Uint32Array.of(1, 2, 3, 4);
 // Nodes evenly down the axis: node v at v / 5.
 const even = { nodes: Float64Array.of(0, 0.2, 0.4, 0.6, 0.8) };
-// The default area: a fifth of the extent.
+// A band a fifth of the extent.
 const BAND = 1 / 5;
 
 // The step whose band, `w` thick, starts at p or just before it.
@@ -180,6 +181,7 @@ describe("stepping with the arrows", () => {
     vi.stubGlobal("requestAnimationFrame", (cb: (t: number) => void) => ((pending = cb), 1));
     vi.stubGlobal("cancelAnimationFrame", () => (pending = null));
     setSweepSpeed(100); // the steps below are 4000 / 60 ms
+    setSweepArea(20); // and the band a fifth of the extent
   });
 
   afterEach(() => {

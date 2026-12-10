@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dragHandle, evenPair, resizeOne, sharesFromRatios, toShares } from "./paneWidths";
+import { dragHandle, evenPair, makeRoom, resizeOne, sharesFromRatios, toShares } from "./paneWidths";
 
 const total = (w: number[]) => w.reduce((a, b) => a + b, 0);
 
@@ -91,5 +91,25 @@ describe("resizeOne", () => {
     const w = resizeOne([200, 200, 200], 0, 1000, 100);
     expect(w).toEqual([400, 100, 100]);
     expect(resizeOne([200, 200, 200], 0, 10, 100)[0]).toBe(100);
+  });
+});
+
+describe("makeRoom", () => {
+  it("splits the cost evenly between the payers, and no one else pays", () => {
+    expect(makeRoom([300, 600, 200, 200], 1, 100, 110, [0, 1], 100)).toEqual([245, 100, 545, 200, 200]);
+  });
+
+  it("has the other payer cover what one can't give", () => {
+    expect(makeRoom([120, 600, 200], 1, 100, 110, [0, 1], 100)).toEqual([100, 100, 510, 200]);
+  });
+
+  it("falls back on the rest, in proportion to their room, when the payers run out", () => {
+    const w = makeRoom([110, 110, 200, 300], 1, 100, 120, [0, 1], 100);
+    [100, 100, 100, 500 / 3, 700 / 3].forEach((v, i) => expect(w[i]).toBeCloseTo(v));
+  });
+
+  it("keeps the row's total less the gap", () => {
+    const w0 = [232, 652, 153, 153, 188, 160];
+    expect(total(makeRoom(w0, 1, 108, 116.6, [0, 1], 108))).toBeCloseTo(total(w0) - 8.6);
   });
 });
