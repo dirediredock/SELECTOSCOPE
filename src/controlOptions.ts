@@ -38,11 +38,11 @@ export const LAYOUTS = [
 // The node orders the matrix offers (src/pipeline/seriations.ts), one axis
 // each, as Shells' is density and Hops' eccentricity. Proximity follows the
 // Laplacian's first harmonic, the Fiedler vector (H1): linked nodes sit
-// close. Similarity follows the first principal component of the adjacency
-// rows (PC1): nodes that stand alike sit close, linked or not.
+// close. Commonality follows the first principal component of the adjacency
+// rows (PC1): nodes with neighbours in common sit close, linked or not.
 export const SERIATIONS = [
   { id: "harm1", label: "Proximity" },
-  { id: "pc1", label: "Similarity" },
+  { id: "pc1", label: "Commonality" },
 ] as const;
 
 // How the node x node matrix is drawn (panes/matrix/geometry.ts).

@@ -26,6 +26,7 @@ async function load() {
   const degree = Uint32Array.from({ length: 10 }, (_, i) => (i === 9 ? 2 : 1));
   datasetStore.set({ graph: { edgeSource: Uint32Array.of(0), edgeTarget: Uint32Array.of(1), degree } as unknown as Graph });
   sweep.stopSweep(); // the showcase
+  settings.setSweepArea(20); // the steps below count on a band a fifth of the line
   const slot = paneRowStore.get().slots[0]!.slot;
   const at = Array.from({ length: 10 }, (_, i) => (i + 0.5) / 10);
   sweep.registerSweepAxis(slot, () => sweep.nodeVoiced(at, at));

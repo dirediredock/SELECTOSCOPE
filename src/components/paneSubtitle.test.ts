@@ -22,7 +22,7 @@ describe("pane subtitles", () => {
 
   it("names the matrix order, then its form", () => {
     expect(matrixSubtitle({ seriation: "harm1", form: "diamond" })).toBe("Proximity - Diamond");
-    expect(matrixSubtitle({ seriation: "pc1", form: "square" })).toBe("Similarity - Square");
+    expect(matrixSubtitle({ seriation: "pc1", form: "square" })).toBe("Commonality - Square");
   });
 
   it("names the Shells order, and grouped singletons", () => {

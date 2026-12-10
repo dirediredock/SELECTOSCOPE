@@ -7,7 +7,7 @@ import type { Slot, SlotId } from "./paneRow";
 
 // The Matrix's settings, chosen in the bottom strip while it is focused.
 // Each matrix slot has its own. All reset on a dataset switch, which is a
-// fresh start: the row's matrices open on Proximity, Similarity, Proximity,
+// fresh start: the row's matrices open on Proximity, Commonality, Proximity,
 // ..., left to right, so the default row shows both orders side by side.
 
 export type Seriation = (typeof SERIATIONS)[number]["id"];

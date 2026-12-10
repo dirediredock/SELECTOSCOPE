@@ -1,6 +1,6 @@
 name,title,group,view
+example_selectoscope,Example Graph (Selectoscope),Examples,2d
 example_onion,Example Graph (Onion),Examples,2d
-barbell_multidensity,Barbell (Multi-Density),Examples,
 les_miserables_multidensity,Les Misérables (Multi-Density),Examples,
 game_thrones_multidensity,Game of Thrones (Multi-Density),Examples,
 tree_binomial,Tree (Binomial),Examples,

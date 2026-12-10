@@ -92,3 +92,38 @@ export function resizeOne(w0: readonly number[], i: number, target: number, min:
   w[i] = t;
   return w;
 }
+
+// A new pane `width` px wide at index `at` (in the result), paid for by
+// `payers` (indices into w0): `cost` px, its width plus the row's extra gap,
+// comes out of them in equal parts, none below `min`, and what one can't give
+// the others do. What the payers together can't give comes from every other
+// pane, in proportion to its room above `min`.
+export function makeRoom(
+  w0: readonly number[],
+  at: number,
+  width: number,
+  cost: number,
+  payers: readonly number[],
+  min: number,
+): number[] {
+  const w = [...w0];
+  let left = cost;
+  let open = payers.filter((j) => w[j] > min);
+  while (left > 1e-9 && open.length) {
+    const part = left / open.length;
+    for (const j of open) {
+      const t = Math.min(part, w[j] - min);
+      w[j] -= t;
+      left -= t;
+    }
+    open = open.filter((j) => w[j] > min + 1e-9);
+  }
+  if (left > 1e-9) {
+    const others = w.map((_, j) => j).filter((j) => !payers.includes(j));
+    const room = others.map((j) => Math.max(0, w[j] - min));
+    const slack = sum(room);
+    if (slack > 0) others.forEach((j, k) => (w[j] -= (Math.min(left, slack) * room[k]) / slack));
+  }
+  w.splice(at, 0, width);
+  return w;
+}

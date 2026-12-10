@@ -1,8 +1,8 @@
 EXAMPLES
 
-example_onion: Example graph that illustrates onion decomposition. From Hébert-Dufresne, Grochow, Allard (2016). Multi-scale structure and topological anomaly detection via a new network statistic: The onion decomposition. Scientific Reports, 6(1), 31708.
+example_selectoscope: Example graph that illustrates how proximity, commonality, density, eccentricity, and degree decouple across views.
 
-barbell_multidensity: Two seven-node cliques joined by a path of four nodes: two dense regions with a sparse one between.
+example_onion: Example graph that illustrates onion decomposition. From Hébert-Dufresne, Grochow, Allard (2016). Multi-scale structure and topological anomaly detection via a new network statistic: The onion decomposition. Scientific Reports, 6(1), 31708.
 
 les_miserables_multidensity: Two mirror copies of Les Misérables, far apart: a new edge joins the two copies of its most peripheral character; nodes are characters, and an edge joins two who appear in the same scene.
 

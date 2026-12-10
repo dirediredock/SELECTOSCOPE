@@ -18,7 +18,7 @@ export const STAGE_NAMES: Record<Stage, string> = {
   shells: "Shells",
   hops: "Hops",
   harmonics: "Harmonics",
-  components: "Similarity",
+  components: "Commonality",
   fd2d: "Force layout",
   fd3d: "3D layout",
 };
@@ -130,6 +130,7 @@ export function cancelLoad(): number {
 // The datasets the app may open on: those whose Matrix sweep (sweepRun.ts's
 // showcase) lights every pane most strikingly. The Data list shows them all.
 const SHOWCASE = new Set([
+  "example_selectoscope",
   "fullerene_structures_C3840",
   "icosphere_6252",
   "lattice_monotiles_5992",

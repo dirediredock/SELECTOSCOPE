@@ -3,10 +3,10 @@ import { createStore } from "./createStore";
 // Auto Sweep's settings; the running band is sweepRun.ts's.
 
 // The band's area, as a percent of the axis's extent.
-export const SWEEP_AREA = { min: 1, max: 50, opening: 20 } as const;
+export const SWEEP_AREA = { min: 1, max: 50, opening: 30 } as const;
 
 // How fast the band travels, as a percent of one pass in PERIOD_MS (sweepRun.ts).
-export const SWEEP_SPEED = { min: 25, max: 400, opening: 125 } as const;
+export const SWEEP_SPEED = { min: 25, max: 400, opening: 100 } as const;
 
 // Sideways (Horizontal in the strip's direction choice), area,
 // speed and wrap are one value each, shown in every pane's strip (wrap in the
