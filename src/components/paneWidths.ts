@@ -93,6 +93,38 @@ export function resizeOne(w0: readonly number[], i: number, target: number, min:
   return w;
 }
 
+// The Fit row's shares once a new pane goes in at `at`: the others had
+// `shares` of `avail` px, each stopped at its widest (`max`, as the stylesheet
+// stops Data, handing the rest on in proportion), and the new pane takes
+// `width` px (as much of it as their room above `min` allows, never under
+// `min`) plus one more gap, paid by them all in proportion to that room.
+export function sharesWithNew(
+  shares: readonly number[],
+  at: number,
+  avail: number,
+  width: number,
+  gap: number,
+  min: number,
+  max: readonly number[] = [],
+): number[] {
+  const w0 = capped(
+    shares.map((s) => s * avail),
+    max,
+  );
+  const slack = sum(w0.map((x) => Math.max(0, x - min)));
+  const t = Math.max(min, Math.min(width, slack - gap));
+  return toShares(makeRoom(w0, at, t, t + gap, [], min));
+}
+
+// Widths stopped at their widest, what they lose going to the rest in
+// proportion to their widths (one pass: only Data has a widest).
+function capped(w: readonly number[], max: readonly number[]): number[] {
+  const over = sum(w.map((x, i) => Math.max(0, x - (max[i] ?? Infinity))));
+  const free = sum(w.filter((x, i) => x <= (max[i] ?? Infinity)));
+  if (over <= 0 || free <= 0) return [...w];
+  return w.map((x, i) => (x > (max[i] ?? Infinity) ? max[i] : x + (over * x) / free));
+}
+
 // A new pane `width` px wide at index `at` (in the result), paid for by
 // `payers` (indices into w0): `cost` px, its width plus the row's extra gap,
 // comes out of them in equal parts, none below `min`, and what one can't give

@@ -594,21 +594,28 @@ const CONTROLS: Partial<Record<PaneType, (slot: SlotId) => ReactNode>> = {
 // Contextual strip: shows the focused pane's controls, with its title at the
 // far right. Keyed by slot, so two panes of one type each show their own
 // settings. Help's ? at the far left balances the title, so the
-// controls stay centred.
+// controls stay centred. A new pane, waiting for its type, has none yet.
 export function BottomBar() {
   const shown = useStore(interfaceStore, (s) => s.focused);
-  const type = useStore(paneRowStore, (s) => (shown ? s.slots.find((x) => x.slot === shown)!.type : null));
-  const title = useStore(interfaceStore, (s) => (type ? slotTitle(type, s.help) : ""));
+  // undefined: no pane focused; null: the focused pane waits for its type.
+  const type = useStore(paneRowStore, (s) => (shown ? s.slots.find((x) => x.slot === shown)?.type : undefined));
+  const title = useStore(interfaceStore, (s) =>
+    type === null ? TEXT.pane.newPane : type ? slotTitle(type, s.help) : "",
+  );
   const titleId = useId();
   return (
-    <footer className="bottombar" aria-labelledby={shown && type ? titleId : undefined}>
+    <footer className="bottombar" aria-labelledby={shown && type !== undefined ? titleId : undefined}>
       <div className="strip-help">
         <StripHelp />
       </div>
-      {shown && type ? (
+      {shown && type !== undefined ? (
         <>
           <div key={shown} className="strip-sections">
-            {CONTROLS[type]?.(shown) ?? <span className="placeholder">no controls yet</span>}
+            {type === null ? (
+              <span className="placeholder">{TEXT.pane.choosePaneType}</span>
+            ) : (
+              (CONTROLS[type]?.(shown) ?? <span className="placeholder">no controls yet</span>)
+            )}
           </div>
           <span id={titleId} className="strip-label">
             {title}

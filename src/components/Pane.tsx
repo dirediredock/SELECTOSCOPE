@@ -21,7 +21,8 @@ const HEADER_REST_MS = 2000;
 
 interface PaneProps {
   slot: SlotId;
-  type: PaneType;
+  // Null while a new slot waits for its type.
+  type: PaneType | null;
   // Its Scroll ratio; null is the row's minimum width.
   ar: number | null;
   // Its share of the row in Fit mode (styles.css `.panes.is-fit`).
@@ -45,9 +46,11 @@ interface PaneProps {
 //                                list or Help, and its shape)
 //   click on the zoom percent    fit all (canvas panes only)
 //   click on the ?               show or hide Help (Data only)
+// A slot waiting for its type is titled New pane, with nothing beside the
+// title and an empty body under its menu, held open: its header does nothing.
 export function Pane({ slot, type, ar, share, children }: PaneProps) {
-  const { list } = paneInfo(type);
-  const title = useStore(interfaceStore, (s) => slotTitle(type, s.help));
+  const list = type !== null && paneInfo(type).list;
+  const title = useStore(interfaceStore, (s) => (type ? slotTitle(type, s.help) : TEXT.pane.newPane));
   const isFocused = useStore(interfaceStore, (s) => s.focused === slot);
   const isPassed = useStore(interfaceStore, (s) => s.passed === slot);
   const menuOpen = useStore(interfaceStore, (s) => s.menuOpen === slot);
@@ -55,25 +58,30 @@ export function Pane({ slot, type, ar, share, children }: PaneProps) {
   const grab = useStore(interfaceStore, (s) => s.spaceHeld);
   const sweeping = useStore(sweepRunStore, (s) => s.slot === slot && !s.paused);
   const subtitle = usePaneSubtitle(slot, type);
+  const canvas = type !== null && !list;
 
   return (
     <section
       className={`pane${isFocused ? " is-focused" : ""}${isPassed ? " is-passed" : ""}${sweeping ? " is-sweeping" : ""}${grab ? " is-grab" : ""}`}
-      data-pane={type}
+      data-pane={type ?? undefined}
       data-slot={slot}
       data-list={list || undefined}
       data-narrow={ar === null || undefined}
       aria-label={title}
-      style={{ "--ar": ar ?? undefined, "--share": share, "--max-ar": MAX_AR[type] } as CSSProperties}
+      style={{ "--ar": ar ?? undefined, "--share": share, "--max-ar": type ? MAX_AR[type] : undefined } as CSSProperties}
       // Capture, so a press focuses even where a gesture stops propagation.
       onPointerDownCapture={() => focus(slot)}
       onFocusCapture={() => focus(slot)}
     >
       <div
         className="pane-header"
-        onClick={() => toggleMenu(slot)}
+        onClick={type ? () => toggleMenu(slot) : undefined}
         // A tray of its own, hidden while its menu is open.
-        data-tip={menuOpen ? undefined : trayTip(TEXT.pane.menuTip, !list && TEXT.pane.fitTip, type === "data" && TEXT.pane.helpTip)}
+        data-tip={
+          menuOpen || !type
+            ? undefined
+            : trayTip(TEXT.pane.menuTip, canvas && TEXT.pane.fitTip, type === "data" && TEXT.pane.helpTip)
+        }
         data-tip-side="above"
         data-tip-rest={HEADER_REST_MS}
         data-tip-no-handoff=""
@@ -83,8 +91,8 @@ export function Pane({ slot, type, ar, share, children }: PaneProps) {
           <button
             type="button"
             className="pane-title"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
+            aria-haspopup={type ? "menu" : undefined}
+            aria-expanded={type ? menuOpen : undefined}
           >
             {title}
           </button>
@@ -94,15 +102,15 @@ export function Pane({ slot, type, ar, share, children }: PaneProps) {
             </span>
           ))}
         </div>
-        {!list && <ZoomPercent slot={slot} />}
+        {canvas && <ZoomPercent slot={slot} />}
         {type === "data" && <HelpButton />}
       </div>
       <div className="pane-body">
         {children}
-        {type !== "data" && <DownloadRail />}
-        {menuOpen && <PaneMenu slot={slot} type={type} ar={ar} />}
+        {type && type !== "data" && <DownloadRail />}
+        {(menuOpen || !type) && <PaneMenu slot={slot} type={type} ar={ar} />}
       </div>
-      <div className="pane-footer">{type !== "data" && <SweepStrip slot={slot} />}</div>
+      <div className="pane-footer">{type && type !== "data" && <SweepStrip slot={slot} />}</div>
     </section>
   );
 }

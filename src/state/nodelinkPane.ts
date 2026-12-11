@@ -1,7 +1,7 @@
 import { createStore } from "./createStore";
 import { LAYOUTS } from "../controlOptions";
 import { fitView } from "./fitRequests";
-import { paneRowStore, retyped } from "./paneRow";
+import { paneRowStore, stale } from "./paneRow";
 import type { SlotId } from "./paneRow";
 import { datasetStore } from "./dataset";
 import type { Graph } from "../data/graph";
@@ -133,9 +133,9 @@ datasetStore.subscribe((s, prev) => {
   nodelinkPaneStore.set({ bySlot });
 });
 
-// A slot that becomes NodeLink starts from the opening settings.
+// A slot that becomes NodeLink starts from the opening settings; a removed one drops its own.
 paneRowStore.subscribe((s, prev) => {
-  const fresh = retyped(s.slots, prev.slots);
+  const fresh = stale(s.slots, prev.slots);
   if (!fresh.some((slot) => nodelinkPaneStore.get().bySlot[slot])) return;
   const bySlot = { ...nodelinkPaneStore.get().bySlot };
   fresh.forEach((slot) => delete bySlot[slot]);

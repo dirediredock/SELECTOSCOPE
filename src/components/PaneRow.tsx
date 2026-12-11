@@ -3,7 +3,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from
 import { useStore } from "../state/createStore";
 import { paneRowStore, setShares } from "../state/paneRow";
 import type { SlotId } from "../state/paneRow";
-import { FIT_OPENING_AR, FIT_OPENING_FROM_HOPS, paneInfo, scrollOpeningAr } from "../state/panes";
+import { FIT_OPENING_AR, FIT_OPENING_FROM_HOPS, TALL, paneInfo, scrollOpeningAr } from "../state/panes";
 import type { PaneType } from "../state/panes";
 import { Pane } from "./Pane";
 import { NodeLinkPane } from "../panes/nodelink/NodeLinkPane";
@@ -14,7 +14,7 @@ import { HelpPane } from "../panes/data/HelpPane";
 import { focus, interfaceStore } from "../state/interface";
 import { ShellsPane } from "../panes/shells/ShellsPane";
 import { HopsPane } from "../panes/hops/HopsPane";
-import { PANE_MIN_PX, dragHandle, evenPair, makeRoom, resizeOne, sharesFromRatios, toShares } from "./paneWidths";
+import { PANE_MIN_PX, dragHandle, evenPair, makeRoom, resizeOne, sharesFromRatios, sharesWithNew, toShares } from "./paneWidths";
 import { maxWidthsOf, rowPanes, widthsOf } from "./fitRow";
 import { beginGesture, endGesture, gestureActive } from "../interaction/activeGesture";
 
@@ -26,6 +26,10 @@ const CONTENT: Record<PaneType, (slot: SlotId) => ReactNode> = {
   shells: (slot) => <ShellsPane slot={slot} />,
   hops: (slot) => <HopsPane slot={slot} />,
 };
+
+// A type's default width / height; a slot waiting for its type is Tall 3:1,
+// as it opens.
+const defaultAr = (type: PaneType | null) => (type ? paneInfo(type).ar : TALL.ar);
 
 // The Data slot shows its list, or Help in its place. The slot keeps its
 // type, so its width and share never change. The list mounts afresh on return
@@ -92,7 +96,9 @@ export function PaneRow() {
   const saved = useStore(paneRowStore, (s) => s.shares);
   // Fit's opening proportions come from each slot's default ratio, never from
   // its Scroll ratio.
-  const shares = saved ? slots.map((x) => saved[x.slot]) : sharesFromRatios(slots.map((x) => paneInfo(x.type).ar));
+  // A slot added since the shares were set has none until the effect below
+  // makes room for it, before the row paints.
+  const shares = saved ? slots.map((x) => saved[x.slot] ?? 0) : sharesFromRatios(slots.map((x) => defaultAr(x.type)));
 
   // Fit's opening widths. The row is first laid out as if Labels weren't in
   // it: Data (opening on Help) takes its Tall 3:1 tile, as in Scroll; each
@@ -113,14 +119,14 @@ export function PaneRow() {
       // Without Labels, the rest share its width and one gap more.
       const gap = labels < 0 || drawn.length < 2 ? 0 : drawn[1].getBoundingClientRect().left - drawn[0].getBoundingClientRect().right;
       const total = widthsOf(drawn).reduce((a, b) => a + b, 0) + gap;
-      let w = labels < 0 ? widthsOf(drawn) : sharesFromRatios(rest.map((x) => paneInfo(x.type).ar)).map((s) => s * total);
+      let w = labels < 0 ? widthsOf(drawn) : sharesFromRatios(rest.map((x) => defaultAr(x.type))).map((s) => s * total);
       const data = rest.findIndex((x) => x.type === "data");
       if (data >= 0) w = resizeOne(w, data, scrollOpeningAr("data")! * panes[data].getBoundingClientRect().height, PANE_MIN_PX);
       const nodelink = rest.findIndex((x) => x.type === "nodelink");
       const hops = rest.findIndex((x) => x.type === "hops");
       let slimmed = false;
       rest.forEach((x, i) => {
-        const ar = FIT_OPENING_AR[x.type];
+        const ar = x.type ? FIT_OPENING_AR[x.type] : undefined;
         if (ar === undefined || nodelink < 0) return;
         const h = panes[i].getBoundingClientRect().height;
         const target = Math.max(PANE_MIN_PX, ar * h);
@@ -140,6 +146,33 @@ export function PaneRow() {
     if (!fit) centreFocused(rowRef.current!);
   }, [fit]);
 
+  // A slot added from the header menu (right of the pane whose menu it was),
+  // in Fit: it takes Tall 3:1's width at
+  // the row's height, and the others pay for it in proportion to their room
+  // above the minimum. In Scroll the row centres it (it has focus).
+  const count = useRef(slots.length);
+  useLayoutEffect(() => {
+    const added = slots.length > count.current;
+    count.current = slots.length;
+    const row = rowRef.current!;
+    if (!fit) {
+      if (added) centreFocused(row);
+      return;
+    }
+    const saved = paneRowStore.get().shares;
+    const at = saved ? slots.findIndex((x) => saved[x.slot] === undefined) : -1;
+    if (!saved || at < 0) return;
+    const drawn = rowPanes();
+    const first = drawn[0].getBoundingClientRect();
+    // The Fit gap: the first pane's air from the row's edge.
+    const gap = first.left - row.getBoundingClientRect().left;
+    // The width the panes shared before this one came in, one gap fewer.
+    const avail = row.clientWidth - slots.length * gap - 1;
+    const old = slots.filter((_, i) => i !== at).map((x) => saved[x.slot]);
+    const max = maxWidthsOf(drawn.filter((_, i) => i !== at));
+    setShares(sharesWithNew(old, at, avail, TALL.ar * first.height, gap, PANE_MIN_PX, max));
+  }, [fit, slots]);
+
   useLayoutEffect(() => {
     if (fit) return;
     const row = rowRef.current!;
@@ -157,8 +190,9 @@ export function PaneRow() {
           <Fragment key={x.slot}>
             {fit && i > 0 && <PaneHandle index={i - 1} />}
             <Pane slot={x.slot} type={x.type} ar={x.ar} share={shares[i]}>
-              {/* Keyed by type, so a new type mounts fresh content. */}
-              <PaneContent key={x.type} slot={x.slot} type={x.type} />
+              {/* Keyed by type, so a new type mounts fresh content. A slot
+                  waiting for its type has none. */}
+              {x.type && <PaneContent key={x.type} slot={x.slot} type={x.type} />}
             </Pane>
           </Fragment>
         ))}

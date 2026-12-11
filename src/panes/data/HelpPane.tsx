@@ -330,8 +330,9 @@ export function HelpPane() {
             />
           </Replica>
           <p>
-            Click a pane's header to change its pane type or aspect ratio (pane
-            width). Multiple copies of the same pane type are allowed.
+            Click a pane's header to change its pane type or pane width, or to
+            add or remove a pane. Multiple copies of the same pane type are
+            allowed.
           </p>
           <Replica>
             <MenuCopy />
@@ -907,14 +908,19 @@ function ExtendStepper() {
 }
 
 // The header menu's copy, as a NodeLink pane opens it in a landscape window:
-// its type ringed, the Fit row's shapes, square its shape.
+// its type ringed, the Fit row's widths, square its width, then its Remove
+// and Add rows.
 function MenuCopy() {
   return (
     <PaneMenuView
+      title={TEXT.pane.paneType}
+      close={{ label: TEXT.pane.close, onClick: none }}
       rows={SWAPPABLE.map((p) => ({ id: p.id, title: p.title, current: p.id === "nodelink" }))}
-      tiles={FIT_SHAPES.map((t) => ({ ...t, current: t.ar === 1 }))}
       onPickRow={none}
+      tiles={FIT_SHAPES.map((t) => ({ ...t, current: t.ar === 1 }))}
       onPickTile={none}
+      remove={{ onClick: none }}
+      add={{ onClick: none }}
     />
   );
 }

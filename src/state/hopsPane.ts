@@ -2,7 +2,7 @@ import { CENSUS_MEASURES } from "../controlOptions";
 import { createStore } from "./createStore";
 import { datasetStore } from "./dataset";
 import { fitView } from "./fitRequests";
-import { paneRowStore, retyped } from "./paneRow";
+import { paneRowStore, stale } from "./paneRow";
 import type { SlotId } from "./paneRow";
 
 // Hops' settings, chosen in the bottom strip. Each Hops slot has its
@@ -66,9 +66,9 @@ datasetStore.subscribe((s, prev) => {
   if (s.graph !== prev.graph) hopsPaneStore.set({ bySlot: {} });
 });
 
-// A slot that becomes Hops starts from the defaults.
+// A slot that becomes Hops starts from the defaults; a removed one drops its own.
 paneRowStore.subscribe((s, prev) => {
-  const fresh = retyped(s.slots, prev.slots);
+  const fresh = stale(s.slots, prev.slots);
   if (!fresh.some((slot) => hopsPaneStore.get().bySlot[slot])) return;
   const bySlot = { ...hopsPaneStore.get().bySlot };
   fresh.forEach((slot) => delete bySlot[slot]);

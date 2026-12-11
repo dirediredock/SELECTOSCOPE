@@ -86,9 +86,18 @@ export const TEXT = {
     menuTip: tip(HEADER, "TITLE"),
     fitTip: tip(HEADER, "ZOOM %"),
     helpTip: tip(HEADER, "?"),
-    menu: "Pane type and shape",
+    menu: "Pane type and width",
     menuTypes: "Pane type",
-    menuShapes: "Pane shape",
+    menuShapes: "Pane width",
+    // The menu's section titles and its rows below the width tiles.
+    paneType: "Pane type",
+    paneWidth: "Pane width",
+    close: "Close",
+    removePane: "Remove this pane",
+    addPane: "+ Add pane",
+    // A new pane, waiting for its type: its title, its menu's, and its strip.
+    newPane: "New pane",
+    choosePaneType: "Choose a pane type",
   },
 
   // The header menu's shape tiles, which show only a glyph.

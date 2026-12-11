@@ -63,7 +63,7 @@ export const FIT_SHAPES = [MINIMUM, PORTRAIT_GOLDEN, { ar: 1, glyph: 1, label: T
 
 // In Scroll: minimum, tall 3:1 (the opening shape there) and portrait golden,
 // the widest: a portrait window has no room for a square at full height.
-const TALL = { ar: 1 / 3, glyph: 1 / 3, label: TEXT.shapes.tall } as const;
+export const TALL = { ar: 1 / 3, glyph: 1 / 3, label: TEXT.shapes.tall } as const;
 export const SCROLL_SHAPES = [MINIMUM, TALL, PORTRAIT_GOLDEN] as const;
 
 // A pane's opening ratio in the Scroll row: tall 3:1, but NodeLink, the row's
