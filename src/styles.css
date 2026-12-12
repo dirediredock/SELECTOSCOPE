@@ -1973,7 +1973,6 @@ textarea {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 0.3333rem; /* 4px */
   padding: 1rem; /* 12px */
   background: var(--panel);
   border: var(--edge-w) solid var(--edge-hair);
@@ -1982,11 +1981,78 @@ textarea {
   cursor: default;
 }
 
-/* The type rows, spaced as the menu spaces its children. */
+/* The card's air, from the 8px between the width tiles: 8px from a label to
+   what it titles and on each side of a hairline, 16px between sections, and
+   4px between the rows of a group. */
+
+/* The title row: the menu's name, and the X in the card's corner. */
+.menu-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2rem; /* 24px */
+  margin-top: -0.3rem;
+  padding-left: 0.8rem; /* the rows' text */
+}
+
+/* A section title, sentence case: the caps are the rows'. */
+.menu-label {
+  color: var(--muted);
+  font-size: var(--fs-pane-meta);
+  font-weight: 400;
+}
+
+.menu-label.is-section {
+  margin-top: 1.3333rem; /* 16px */
+  padding-left: 0.8rem;
+}
+
+/* The X: a step's circle, solid ink while hovered, as a step is. A new pane's
+   is solid ink at rest, since it removes the pane. */
+.menu-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem; /* 24px */
+  height: 2rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.menu-close:hover,
+.menu-close.is-filled {
+  background: var(--text-strong);
+  color: var(--panel);
+}
+
+.menu-close:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0.1667rem; /* 2px */
+}
+
+.menu-close svg {
+  width: 0.8333rem; /* 10px */
+  height: 0.8333rem;
+}
+
+/* The type rows. */
 .menu-types {
   display: flex;
   flex-direction: column;
   gap: 0.3333rem; /* 4px */
+  margin-top: 0.6667rem; /* 8px */
+}
+
+/* Between the width tiles and the rows that add or remove a pane. */
+.menu-hair {
+  flex: none;
+  height: 1px;
+  margin: 0.6667rem 0.2rem; /* 8px */
+  background: var(--edge-hair);
 }
 
 .list-row.is-menu {
@@ -2003,7 +2069,12 @@ textarea {
   letter-spacing: 0.08em;
 }
 
-.list-row.is-menu:hover::before,
+.list-row.is-menu:disabled {
+  color: var(--ink-disabled);
+  cursor: default;
+}
+
+.list-row.is-menu:hover:not(:disabled)::before,
 .menu-ratio:hover::before {
   border-color: var(--edge);
 }
@@ -2019,12 +2090,7 @@ textarea {
 .menu-ratios {
   display: grid;
   gap: 0.6667rem; /* 8px */
-  margin-top: 0.5rem; /* 6px */
-}
-
-/* Data's menu holds the shapes alone. */
-.menu-ratios:first-child {
-  margin-top: 0;
+  margin-top: 0.6667rem; /* 8px */
 }
 
 .menu-ratio {
@@ -2068,8 +2134,22 @@ textarea {
     padding: 0.6667rem; /* 8px */
   }
 
+  /* The card's air halves with the tiles' gap. */
   .menu-ratios {
     gap: 0.3333rem; /* 4px */
+    margin-top: 0.3333rem;
+  }
+
+  .menu-types {
+    margin-top: 0.3333rem;
+  }
+
+  .menu-label.is-section {
+    margin-top: 0.6667rem; /* 8px */
+  }
+
+  .menu-hair {
+    margin: 0.3333rem 0.2rem; /* 4px */
   }
 }
 

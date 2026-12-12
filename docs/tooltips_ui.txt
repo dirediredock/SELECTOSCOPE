@@ -17,7 +17,7 @@ THEME: DARK can make selections stand out more.
 
 PANE HEADER
 
-TITLE: Click to change pane type or pane aspect ratio.
+TITLE: Click to change pane type or pane width, or to add or remove a pane.
 
 ZOOM %: Click % to fit.
 

@@ -1,7 +1,7 @@
 import { createStore } from "./createStore";
 import { LABEL_SORTS } from "../controlOptions";
 import { datasetStore } from "./dataset";
-import { paneRowStore, retyped } from "./paneRow";
+import { paneRowStore, stale } from "./paneRow";
 import type { SlotId } from "./paneRow";
 import type { Graph } from "../data/graph";
 
@@ -45,9 +45,9 @@ datasetStore.subscribe((s, prev) => {
   if (s.graph !== prev.graph) labelsPaneStore.set({ bySlot: {} });
 });
 
-// A slot that becomes Labels starts from the default.
+// A slot that becomes Labels starts from the default; a removed one drops its own.
 paneRowStore.subscribe((s, prev) => {
-  const fresh = retyped(s.slots, prev.slots);
+  const fresh = stale(s.slots, prev.slots);
   if (!fresh.some((slot) => labelsPaneStore.get().bySlot[slot])) return;
   const bySlot = { ...labelsPaneStore.get().bySlot };
   fresh.forEach((slot) => delete bySlot[slot]);

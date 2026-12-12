@@ -2,7 +2,7 @@ import { createStore } from "./createStore";
 import { ORDERINGS } from "../controlOptions";
 import { datasetStore } from "./dataset";
 import { fitView } from "./fitRequests";
-import { paneRowStore, retyped } from "./paneRow";
+import { paneRowStore, stale } from "./paneRow";
 import type { SlotId } from "./paneRow";
 
 // Shells' settings, chosen in the bottom strip while it is focused. Each Shells
@@ -64,9 +64,9 @@ datasetStore.subscribe((s, prev) => {
   if (s.graph !== prev.graph) shellsPaneStore.set({ bySlot: {} });
 });
 
-// A slot that becomes Shells starts from the defaults.
+// A slot that becomes Shells starts from the defaults; a removed one drops its own.
 paneRowStore.subscribe((s, prev) => {
-  const fresh = retyped(s.slots, prev.slots);
+  const fresh = stale(s.slots, prev.slots);
   if (!fresh.some((slot) => shellsPaneStore.get().bySlot[slot])) return;
   const bySlot = { ...shellsPaneStore.get().bySlot };
   fresh.forEach((slot) => delete bySlot[slot]);

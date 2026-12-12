@@ -2,7 +2,7 @@ import { createStore } from "./createStore";
 import { FORMS, SERIATIONS } from "../controlOptions";
 import { datasetStore } from "./dataset";
 import { fitView } from "./fitRequests";
-import { paneRowStore, retyped } from "./paneRow";
+import { paneRowStore, stale } from "./paneRow";
 import type { Slot, SlotId } from "./paneRow";
 
 // The Matrix's settings, chosen in the bottom strip while it is focused.
@@ -60,9 +60,9 @@ datasetStore.subscribe((s, prev) => {
 
 // A slot that becomes a matrix starts from the defaults, on the order no
 // other matrix in the row shows: the one missing when the row shows one, else
-// Proximity. A slot that stops being a matrix drops its settings.
+// Proximity. A slot that stops being a matrix, or leaves the row, drops its settings.
 paneRowStore.subscribe((s, prev) => {
-  const fresh = retyped(s.slots, prev.slots);
+  const fresh = stale(s.slots, prev.slots);
   if (!fresh.length) return;
   const bySlot = { ...matrixPaneStore.get().bySlot };
   fresh.forEach((slot) => delete bySlot[slot]);

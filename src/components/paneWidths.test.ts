@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dragHandle, evenPair, makeRoom, resizeOne, sharesFromRatios, toShares } from "./paneWidths";
+import { dragHandle, evenPair, makeRoom, resizeOne, sharesFromRatios, sharesWithNew, toShares } from "./paneWidths";
 
 const total = (w: number[]) => w.reduce((a, b) => a + b, 0);
 
@@ -91,6 +91,37 @@ describe("resizeOne", () => {
     const w = resizeOne([200, 200, 200], 0, 1000, 100);
     expect(w).toEqual([400, 100, 100]);
     expect(resizeOne([200, 200, 200], 0, 10, 100)[0]).toBe(100);
+  });
+});
+
+describe("sharesWithNew", () => {
+  // Three panes sharing 600 px, then a fourth at the end and one more 10 px gap.
+  const shares = [0.5, 0.25, 0.25];
+
+  it("gives the new pane its width and keeps the shares summing to 1", () => {
+    const s = sharesWithNew(shares, 3, 600, 100, 10, 50);
+    expect(total(s)).toBeCloseTo(1);
+    expect(s[3] * 590).toBeCloseTo(100);
+  });
+
+  it("takes the cost from the others in proportion to their room above the minimum", () => {
+    const w = sharesWithNew(shares, 3, 600, 100, 10, 50).map((x) => x * 590);
+    // Rooms 250, 100, 100 pay 110 between them.
+    expect(300 - w[0]).toBeCloseTo((110 * 250) / 450);
+    expect(150 - w[1]).toBeCloseTo((110 * 100) / 450);
+  });
+
+  it("shrinks the new pane to what the others can give, never below the minimum", () => {
+    // 200 px at 100 each, 40 px of room each above 60: 80 pays the gap and 70.
+    const w = sharesWithNew([0.5, 0.5], 2, 200, 100, 10, 60).map((x) => x * 190);
+    expect(w).toEqual([expect.closeTo(60), expect.closeTo(60), expect.closeTo(70)]);
+    // A pane at its widest counts at that width, the rest going to the others.
+    const c = sharesWithNew([0.3, 0.7], 2, 1000, 100, 10, 60, [200]).map((x) => x * 990);
+    expect(c[2]).toBeCloseTo(100);
+    expect(c[0] + c[1]).toBeCloseTo(890);
+    // With no room at all it still opens at the minimum.
+    const s = sharesWithNew([0.5, 0.5], 2, 120, 100, 10, 60);
+    expect(s[2]).toBeCloseTo(s[0]);
   });
 });
 

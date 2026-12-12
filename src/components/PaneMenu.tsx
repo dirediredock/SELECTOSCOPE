@@ -3,7 +3,7 @@ import type { CSSProperties, Ref } from "react";
 import { closeMenu, interfaceStore, setHelp } from "../state/interface";
 import { DATA_VIEWS, SWAPPABLE, shapesFor } from "../state/panes";
 import type { PaneType } from "../state/panes";
-import { paneRowStore, setSlotType } from "../state/paneRow";
+import { addSlot, canAdd, canRemove, paneRowStore, removeSlot, setSlotType } from "../state/paneRow";
 import { useStore } from "../state/createStore";
 import type { SlotId } from "../state/paneRow";
 import { fitView } from "../state/fitRequests";
@@ -14,7 +14,8 @@ import { scaled } from "../uiScale";
 
 interface PaneMenuProps {
   slot: SlotId;
-  type: PaneType;
+  // Null while the slot waits for its type.
+  type: PaneType | null;
   ar: number | null;
 }
 
@@ -31,34 +32,33 @@ export interface Tile {
   label: string;
 }
 
-// The header menu: a card floating inside the pane below its header, with one
-// row per pane type (for Data, its list and Help), then the
-// shape tiles. Neutral, the current type and
-// shape tinted. Closes on a pick or a press anywhere else.
-// Three tiles set the pane's shape: in Fit (minimum, portrait golden, square;
+// The header menu: a card floating inside the pane below its header. Its
+// title and an X; one row per pane type (for Data, its list and Help); the
+// width tiles; then Remove this pane (never on Data) and + Add pane. Neutral,
+// the current type and width tinted. Closes on a pick, the X, or a press
+// anywhere else.
+// Three tiles set the pane's width: in Fit (minimum, portrait golden, square;
 // Data's are Scroll's) its width at its height, in Scroll (minimum, tall 3:1,
-// portrait golden) its ratio. The pane's current shape is
+// portrait golden) its ratio. The pane's current width is
 // the one tinted. Either way the pane refits, as Fit all does.
+// A new pane, waiting for its type, holds its menu open with nothing to close
+// it: its X (solid ink) and its one other row remove the pane.
 export function PaneMenu({ slot, type, ar }: PaneMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const help = useStore(interfaceStore, (s) => s.help);
   const fit = useStore(paneRowStore, (s) => s.mode === "fit");
+  const addable = useStore(paneRowStore, canAdd);
+  const removable = useStore(paneRowStore, (s) => canRemove(s, slot));
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const waiting = type === null;
 
   useLayoutEffect(() => {
     const pane = ref.current?.closest<HTMLElement>(".pane");
     setSize(pane ? { w: pane.offsetWidth, h: pane.offsetHeight } : null);
   }, []);
 
-  const tiles = shapesFor(type, fit);
-  const isCurrent = (t: Tile) => {
-    if (!fit) return t.ar === null || ar === null ? t.ar === ar : Math.abs(ar / t.ar - 1) < SHAPE_TOLERANCE;
-    if (!size) return false;
-    if (t.ar === null) return Math.abs(size.w - PANE_MIN_PX) <= MIN_TOLERANCE_PX;
-    return Math.abs(size.w / size.h / t.ar - 1) < SHAPE_TOLERANCE;
-  };
-
   useEffect(() => {
+    if (waiting) return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Element;
       // The header's own button toggles the menu; leave that press to it.
@@ -70,7 +70,32 @@ export function PaneMenu({ slot, type, ar }: PaneMenuProps) {
     };
     window.addEventListener("pointerdown", onDown, true);
     return () => window.removeEventListener("pointerdown", onDown, true);
-  }, [slot]);
+  }, [slot, waiting]);
+
+  const remove = () => removeSlot(slot);
+
+  if (waiting)
+    return (
+      <PaneMenuView
+        ref={ref}
+        title={TEXT.pane.choosePaneType}
+        close={{ filled: true, onClick: remove }}
+        rows={SWAPPABLE.map((p) => ({ id: p.id, title: p.title, current: false }))}
+        onPickRow={(id) => {
+          setSlotType(slot, id as PaneType);
+          closeMenu();
+        }}
+        remove={{ disabled: !removable, onClick: remove }}
+      />
+    );
+
+  const tiles = shapesFor(type, fit);
+  const isCurrent = (t: Tile) => {
+    if (!fit) return t.ar === null || ar === null ? t.ar === ar : Math.abs(ar / t.ar - 1) < SHAPE_TOLERANCE;
+    if (!size) return false;
+    if (t.ar === null) return Math.abs(size.w - PANE_MIN_PX) <= MIN_TOLERANCE_PX;
+    return Math.abs(size.w / size.h / t.ar - 1) < SHAPE_TOLERANCE;
+  };
 
   const rows =
     type === "data"
@@ -80,8 +105,9 @@ export function PaneMenu({ slot, type, ar }: PaneMenuProps) {
   return (
     <PaneMenuView
       ref={ref}
+      title={TEXT.pane.paneType}
+      close={{ label: TEXT.pane.close, onClick: closeMenu }}
       rows={rows}
-      tiles={tiles.map((t) => ({ ...t, current: isCurrent(t) }))}
       onPickRow={(id) => {
         // Data's rows close the menu through setHelp.
         if (type === "data") setHelp(id === "help");
@@ -90,11 +116,16 @@ export function PaneMenu({ slot, type, ar }: PaneMenuProps) {
           closeMenu();
         }
       }}
+      tiles={tiles.map((t) => ({ ...t, current: isCurrent(t) }))}
       onPickTile={(t) => {
         setSlotShape(slot, t.ar);
         fitView(slot);
         closeMenu();
       }}
+      // Data's slot is fixed: it offers no Remove.
+      remove={type === "data" ? undefined : { disabled: !removable, onClick: remove }}
+      // interface.ts focuses the new slot and closes this menu.
+      add={{ disabled: !addable, onClick: () => addSlot(slot) }}
     />
   );
 }
@@ -105,23 +136,49 @@ interface MenuRow {
   current: boolean;
 }
 
+interface MenuAction {
+  disabled?: boolean;
+  onClick: () => void;
+}
+
 // The card itself, with no state of its own, so Help can draw an inert copy
-// of it.
+// of it. Without `tiles` it has no width section, and without `remove` or
+// `add` no such row; a hairline sets each of those rows apart.
 export function PaneMenuView({
   ref,
+  title,
+  close,
   rows,
-  tiles,
   onPickRow,
+  tiles,
   onPickTile,
+  remove,
+  add,
 }: {
   ref?: Ref<HTMLDivElement>;
+  title: string;
+  // `filled` draws the X solid ink at rest; `label` names it (none, unnamed).
+  close: { filled?: boolean; label?: string; onClick: () => void };
   rows: readonly MenuRow[];
-  tiles: readonly (Tile & { current: boolean })[];
   onPickRow: (id: string) => void;
-  onPickTile: (tile: Tile) => void;
+  tiles?: readonly (Tile & { current: boolean })[];
+  onPickTile?: (tile: Tile) => void;
+  remove?: MenuAction;
+  add?: MenuAction;
 }) {
   return (
     <div ref={ref} className="pane-menu" role="menu" aria-label={TEXT.pane.menu}>
+      <div className="menu-title">
+        <span className="menu-label">{title}</span>
+        <button
+          type="button"
+          className={`menu-close${close.filled ? " is-filled" : ""}`}
+          aria-label={close.label}
+          onClick={close.onClick}
+        >
+          <CloseGlyph />
+        </button>
+      </div>
       <div className="menu-types" role="group" aria-label={TEXT.pane.menuTypes}>
         {rows.map((r) => (
           <button
@@ -136,27 +193,63 @@ export function PaneMenuView({
           </button>
         ))}
       </div>
-      <div
-        className="menu-ratios"
-        role="group"
-        aria-label={TEXT.pane.menuShapes}
-        style={{ gridTemplateColumns: `repeat(${tiles.length}, 1fr)` }}
-      >
-        {tiles.map((t) => (
-          <button
-            key={t.label}
-            type="button"
-            role="menuitemradio"
-            aria-checked={t.current}
-            className={`menu-ratio${t.current ? " is-current" : ""}`}
-            aria-label={t.label}
-            onClick={() => onPickTile(t)}
+      {tiles && (
+        <>
+          <span className="menu-label is-section" aria-hidden="true">
+            {TEXT.pane.paneWidth}
+          </span>
+          <div
+            className="menu-ratios"
+            role="group"
+            aria-label={TEXT.pane.menuShapes}
+            style={{ gridTemplateColumns: `repeat(${tiles.length}, 1fr)` }}
           >
-            <RatioGlyph ar={t.glyph} />
-          </button>
-        ))}
-      </div>
+            {tiles.map((t) => (
+              <button
+                key={t.label}
+                type="button"
+                role="menuitemradio"
+                aria-checked={t.current}
+                className={`menu-ratio${t.current ? " is-current" : ""}`}
+                aria-label={t.label}
+                onClick={() => onPickTile?.(t)}
+              >
+                <RatioGlyph ar={t.glyph} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {remove && <ActionRow text={TEXT.pane.removePane} action={remove} />}
+      {add && <ActionRow text={TEXT.pane.addPane} action={add} />}
     </div>
+  );
+}
+
+// A row below a hairline: Remove this pane, or + Add pane.
+function ActionRow({ text, action }: { text: string; action: MenuAction }) {
+  return (
+    <>
+      <div className="menu-hair" role="separator" />
+      <button
+        type="button"
+        role="menuitem"
+        className="list-row is-menu"
+        disabled={action.disabled}
+        onClick={action.onClick}
+      >
+        <span className="list-text">{text}</span>
+      </button>
+    </>
+  );
+}
+
+// The X: a 10 × 10 cross, round-capped.
+function CloseGlyph() {
+  return (
+    <svg viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M1 1 9 9M9 1 1 9" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" />
+    </svg>
   );
 }
 

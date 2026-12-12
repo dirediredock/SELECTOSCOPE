@@ -1,5 +1,5 @@
 import { createStore } from "./createStore";
-import { paneRowStore } from "./paneRow";
+import { paneRowStore, removed } from "./paneRow";
 import type { SlotId } from "./paneRow";
 import { selectionStore } from "./selection";
 
@@ -62,6 +62,22 @@ export function toggleMenu(slot: SlotId) {
 export function closeMenu() {
   interfaceStore.set({ menuOpen: null });
 }
+
+// A slot added from the header menu takes focus; a removed one hands it to
+// the slot on its left (Data's, at worst, which never leaves). Either way the
+// menu closes.
+paneRowStore.subscribe((s, prev) => {
+  const added = removed(prev.slots, s.slots);
+  const gone = removed(s.slots, prev.slots);
+  if (!added.length && !gone.length) return;
+  let focused = interfaceStore.get().focused;
+  if (gone.length) {
+    const i = prev.slots.findIndex((x) => x.slot === gone[0]);
+    focused = prev.slots.slice(0, i).reverse().find((x) => !gone.includes(x.slot))?.slot ?? s.slots[0]?.slot ?? null;
+  }
+  if (added.length) focused = added[added.length - 1];
+  interfaceStore.set({ focused, menuOpen: null });
+});
 
 // Space, as in Photoshop: held, a drag navigates.
 export function pressSpace() {

@@ -122,7 +122,11 @@ function stagesOf(type: PaneType, slot: SlotId): Stage[] {
 // What the strip has chosen, beside the pane's lead or tail, or, while the
 // stage the pane draws from runs, that stage's name alone. NodeLink follows
 // its dimensions with the dataset's title, none until a graph is on screen.
-export function usePaneSubtitle(slot: SlotId, type: PaneType): string[] | null {
+// A slot waiting for its type (null) has none.
+export function usePaneSubtitle(slot: SlotId, pane: PaneType | null): string[] | null {
+  // Data reads no store, so a waiting slot reads as it does (and the hooks
+  // keep their order).
+  const type = pane ?? "data";
   const store = STORES[type];
   const chosen = useSyncExternalStore(store ? store.subscribe : never, () => paneSubtitle(type, slot));
   const stages = useSyncExternalStore(store ? store.subscribe : never, () => stagesOf(type, slot).join(","));
@@ -132,6 +136,7 @@ export function usePaneSubtitle(slot: SlotId, type: PaneType): string[] | null {
   });
   const lead = type === "shells" ? SHELLS_LEAD : type === "hops" ? HOPS_LEAD : null;
   const tail = useStore(datasetStore, (s) => (type === "nodelink" ? quoteTitle(s.graph?.title) : null));
+  if (!pane) return null;
   if (waiting) return [waiting];
   return chosen === null ? null : subtitleParts(lead, chosen, tail);
 }

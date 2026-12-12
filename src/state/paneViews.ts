@@ -1,6 +1,6 @@
 import { createStore } from "./createStore";
 import type { PaneType } from "./panes";
-import { typeOf } from "./paneRow";
+import { paneRowStore, removed, typeOf } from "./paneRow";
 import type { SlotId } from "./paneRow";
 
 // Each slot's zoom and pan, applied on top of its fit-to-pane, about the
@@ -24,7 +24,8 @@ const HOME: Partial<Record<PaneType, Transform>> = {
   nodelink: { k: 0.85, tx: 0, ty: 0 },
 };
 
-export const homeOf = (type: PaneType) => HOME[type] ?? IDENTITY;
+// A slot waiting for its type (null) draws nothing, so it sits at identity.
+export const homeOf = (type: PaneType | null) => (type && HOME[type]) || IDENTITY;
 
 export const paneViewsStore = createStore<Partial<Record<SlotId, Transform>>>({});
 
@@ -34,6 +35,12 @@ export const viewOf = (slot: SlotId) => viewIn(paneViewsStore.get(), slot);
 export function setView(slot: SlotId, t: Transform) {
   paneViewsStore.set({ [slot]: t });
 }
+
+// A slot that leaves the row drops its view.
+paneRowStore.subscribe((s, prev) => {
+  const gone = removed(s.slots, prev.slots).filter((slot) => paneViewsStore.get()[slot]);
+  if (gone.length) paneViewsStore.set(Object.fromEntries(gone.map((slot) => [slot, undefined])));
+});
 
 // The home view alone, with no fit request: a pane that fits its own way
 // (Shells) is left at home.
